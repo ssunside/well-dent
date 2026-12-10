@@ -1,0 +1,30 @@
+node_modules/
+.next/
+out/
+dist/
+build/
+.cache/
+.env*
+next-env.d.ts
+*.tsbuildinfo
+*.log
+logs/
+.figma/runtime/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Debug files
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+
+src/collections/Appointments.backup.txt

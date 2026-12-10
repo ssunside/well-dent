@@ -1,0 +1,81 @@
+import { Icon } from '@/components/ui/ui'
+import type { User } from '@/lib/clinic/types'
+
+const patientNav = [
+  ['dashboard', 'dashboard', 'Dashboard'],
+  ['book', 'calendar', 'Book an Appointment'],
+  ['appointments', 'tooth', 'My Appointments'],
+  ['services', 'shield', 'Dental Services'],
+  ['profile', 'user', 'My Profile'],
+]
+const adminNav = [
+  ['dashboard', 'dashboard', 'Dashboard'],
+  ['manage-appointments', 'calendar', 'Manage Appointments'],
+  ['manage-patients', 'users', 'Manage Patients'],
+  ['manage-dentists', 'user', 'Manage Dentists'],
+  ['manage-services', 'tooth', 'Manage Dental Services'],
+  ['manage-schedules', 'clock', 'Manage Schedules'],
+  ['reports', 'chart', 'Reports & Analytics'],
+  ['notifications', 'bell', 'Notifications'],
+  ['profile', 'user', 'Admin Profile'],
+]
+
+export function Sidebar({
+  role,
+  page,
+  setPage,
+  mobileOpen,
+  setMobileOpen,
+  logout,
+}: {
+  role: User['role']
+  page: string
+  setPage: (page: string) => void
+  mobileOpen: boolean
+  setMobileOpen: (value: boolean) => void
+  logout: () => void
+}) {
+  const nav = role === 'admin' ? adminNav : patientNav
+  return (
+    <aside
+      className={`print:hidden fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col overflow-hidden bg-[#20365F] text-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
+    >
+      <div className="flex items-center justify-between px-7 pb-7 pt-8">
+        <div className="flex items-center gap-3">
+          <Icon name="tooth" className="size-10" />
+          <div>
+            <strong className="block text-2xl">WellDent</strong>
+            <span className="text-sm text-blue-200">Dental Care</span>
+          </div>
+        </div>
+        <button onClick={() => setMobileOpen(false)} className="lg:hidden">
+          <Icon name="close" />
+        </button>
+      </div>
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-5">
+        {nav.map(([key, icon, label]) => (
+          <button
+            key={key}
+            onClick={() => {
+              setPage(key)
+              setMobileOpen(false)
+            }}
+            className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm transition ${page === key ? 'bg-[#5479bd] font-semibold shadow-lg' : 'text-blue-100 hover:bg-white/8'}`}
+          >
+            <Icon name={icon} className="size-5 shrink-0" />
+            <span>{label}</span>
+          </button>
+        ))}
+      </nav>
+      <div className="border-t border-white/10 p-3">
+        <button
+          onClick={logout}
+          className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-blue-100 hover:bg-white/8"
+        >
+          <Icon name="logout" />
+          Logout
+        </button>
+      </div>
+    </aside>
+  )
+}
