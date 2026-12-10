@@ -298,14 +298,13 @@ export function ProfileView({
         description="Manage your personal information and account details."
       />
 
-      {admin && (
+      {admin && editing && (
         <Card className="mb-6 p-5 sm:p-6">
           <PhotoField
             name={`${current.firstName} ${current.lastName}`}
-            value={editing ? draftPhoto : photo}
+            value={draftPhoto}
             onChange={setDraftPhoto}
             sessionOnly
-            disabled={!editing}
           />
         </Card>
       )}

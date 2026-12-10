@@ -1,11 +1,15 @@
-import type { CollectionConfig } from 'payload'
 
+import type { CollectionConfig } from 'payload'
 import { createFolderField, createTagField } from 'payload'
+import { appAdminOnly } from '@/access/appAccess'
 
 export const Media: CollectionConfig = {
   slug: 'media',
   access: {
+    create: appAdminOnly,
     read: () => true,
+    update: appAdminOnly,
+    delete: appAdminOnly,
   },
   fields: [
     {

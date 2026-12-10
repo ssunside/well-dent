@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import {
   Button,
   Card,
@@ -42,10 +42,32 @@ export function SchedulesView({ data, run }: { data: ClinicData; run: RunAction 
     reason: string
   } | null>(null)
   const [deleting, setDeleting] = useState<{ schedule: Schedule; date: string } | null>(null)
+  const [scheduleOverrides, setScheduleOverrides] = useState<Record<string, Schedule>>({})
+  const [newSchedules, setNewSchedules] = useState<Schedule[]>([])
   const remover = useRunner(run)
-  const schedules = data.schedules.filter(
-    (schedule) => !itemOf(schedule.dentist, data.dentists)?.archived,
-  )
+
+  // Keep the schedule card and the unavailable-date table synchronized immediately
+  // after a successful save, while router.refresh() reloads the persisted records.
+  useEffect(() => {
+    setScheduleOverrides({})
+    setNewSchedules([])
+  }, [data.schedules])
+
+  const saveScheduleLocally = (updated: Schedule) => {
+    if (data.schedules.some((item) => item.id === updated.id)) {
+      setScheduleOverrides((current) => ({ ...current, [updated.id]: updated }))
+      return
+    }
+    setNewSchedules((current) => [
+      ...current.filter((item) => item.id !== updated.id),
+      updated,
+    ])
+  }
+
+  const schedules = [
+    ...data.schedules.map((schedule) => scheduleOverrides[schedule.id] ?? schedule),
+    ...newSchedules.filter((added) => !data.schedules.some((item) => item.id === added.id)),
+  ].filter((schedule) => !itemOf(schedule.dentist, data.dentists)?.archived)
   const rows = schedules
     .filter((schedule) => !filter || idOf(schedule.dentist) === filter)
     .flatMap((schedule) => datesOf(schedule).map((item) => ({ schedule, ...item })))
@@ -191,6 +213,7 @@ export function SchedulesView({ data, run }: { data: ClinicData; run: RunAction 
           schedule={edit === 'new' ? null : edit}
           data={data}
           run={run}
+          onSaved={saveScheduleLocally}
           onClose={() => setEdit(null)}
         />
       )}
@@ -222,20 +245,21 @@ export function SchedulesView({ data, run }: { data: ClinicData; run: RunAction 
           error={remover.error}
           onClose={() => setDeleting(null)}
           onConfirm={async () => {
+            const unavailableDates = datesOf(deleting.schedule).filter(
+              (item) => item.date !== deleting.date,
+            )
             if (
               (
                 await remover.exec({
                   operation: 'update-unavailable-dates',
                   id: deleting.schedule.id,
-                  data: {
-                    unavailableDates: datesOf(deleting.schedule).filter(
-                      (item) => item.date !== deleting.date,
-                    ),
-                  },
+                  data: { unavailableDates },
                 })
               ).ok
-            )
+            ) {
+              saveScheduleLocally({ ...deleting.schedule, unavailableDates })
               setDeleting(null)
+            }
           }}
         >
           <p>
@@ -246,7 +270,15 @@ export function SchedulesView({ data, run }: { data: ClinicData; run: RunAction 
         </ConfirmDialog>
       )}
       {editing && (
-        <DateEditDialog target={editing} data={data} run={run} onClose={() => setEditing(null)} />
+        <DateEditDialog
+          target={editing}
+          data={data}
+          run={run}
+          onSaved={(unavailableDates) =>
+            saveScheduleLocally({ ...editing.schedule, unavailableDates })
+          }
+          onClose={() => setEditing(null)}
+        />
       )}
     </>
   )
@@ -256,11 +288,13 @@ function DateEditDialog({
   target,
   data,
   run,
+  onSaved,
   onClose,
 }: {
   target: { schedule: Schedule; date: string; reason: string }
   data: ClinicData
   run: RunAction
+  onSaved: (unavailableDates: UnavailableDate[]) => void
   onClose: () => void
 }) {
   const [date, setDate] = useState(target.date)
@@ -275,16 +309,19 @@ function DateEditDialog({
     if (others.some((item) => item.date === date))
       return setProblem('That date is already marked unavailable for this dentist.')
     setProblem('')
+    const unavailableDates = [...others, { date, reason }]
     if (
       (
         await saver.exec({
           operation: 'update-unavailable-dates',
           id: target.schedule.id,
-          data: { unavailableDates: [...others, { date, reason }] },
+          data: { unavailableDates },
         })
       ).ok
-    )
+    ) {
+      onSaved(unavailableDates)
       onClose()
+    }
   }
   return (
     <Modal title="Edit Unavailable Date" onClose={onClose}>
@@ -327,11 +364,13 @@ function ScheduleModal({
   schedule,
   data,
   run,
+  onSaved,
   onClose,
 }: {
   schedule: Schedule | null
   data: ClinicData
   run: RunAction
+  onSaved: (schedule: Schedule) => void
   onClose: () => void
 }) {
   const formId = useId()
@@ -418,7 +457,10 @@ function ScheduleModal({
       id: id || undefined,
       data: fields,
     })
-    if (result.ok) onClose()
+    if (result.ok) {
+      onSaved({ ...values, id: result.id ?? id })
+      onClose()
+    }
   }
   return (
     <Modal

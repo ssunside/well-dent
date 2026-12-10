@@ -346,16 +346,53 @@ export async function mutateAction(input: MutationInput): Promise<ActionResult> 
       else if (!isValidPhilippineMobileNumber(contactNumber))
         errors.contactNumber = 'Use the format +63 9XXXXXXXXX.'
       if (Object.keys(errors).length) return fail('Please correct the highlighted fields.', errors)
+      const updateData: Record<string, unknown> = {
+        firstName,
+        lastName,
+        contactNumber,
+      }
+
+      if (data.photoChanged === true) {
+        if (role !== 'admin') return fail('Only administrators can change this profile picture.')
+
+        const photo = String(data.photo ?? '')
+        if (!photo) {
+          updateData.profileImage = null
+        } else {
+          const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(photo)
+          if (!match) return fail('The profile picture could not be processed.')
+
+          const bytes = Buffer.from(match[2], 'base64')
+          if (!bytes.length) return fail('The profile picture is empty.')
+          if (bytes.length > 5 * 1024 * 1024)
+            return fail('The profile picture must be 5 MB or smaller.')
+
+          const extension =
+            match[1] === 'image/png' ? 'png' : match[1] === 'image/webp' ? 'webp' : 'jpg'
+
+          const media = await payload.create({
+            collection: 'media',
+            overrideAccess: false,
+            user,
+            data: { alt: `${firstName} ${lastName} profile photo` },
+            file: {
+              data: bytes,
+              mimetype: match[1],
+              name: `admin-profile-${Date.now()}.${extension}`,
+              size: bytes.length,
+            },
+          })
+
+          updateData.profileImage = media.id
+        }
+      }
+
       await payload.update({
         collection: 'users',
         id: user.id,
         overrideAccess: false,
         user,
-        data: {
-          firstName,
-          lastName,
-          contactNumber,
-        },
+        data: updateData,
       })
       return success('Profile changes saved.')
     }
@@ -543,13 +580,14 @@ export async function mutateAction(input: MutationInput): Promise<ActionResult> 
           })
       }
       let profileImage: string | null | undefined
-      if (data.photoChanged) {
+      if (data.photoChanged === true) {
         const photo = String(data.photo ?? '')
         if (!photo) profileImage = null
         else {
           const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(photo)
           if (!match) return fail('The profile picture could not be processed.')
           const bytes = Buffer.from(match[2], 'base64')
+          if (!bytes.length) return fail('The profile picture is empty.')
           if (bytes.length > 5 * 1024 * 1024)
             return fail('The profile picture must be 5 MB or smaller.')
           const extension =
@@ -708,15 +746,16 @@ export async function mutateAction(input: MutationInput): Promise<ActionResult> 
           user,
           data: scheduleData,
         })
-      } else {
-        await payload.create({
-          collection: 'dentist-schedules',
-          overrideAccess: false,
-          user,
-          data: scheduleData,
-        })
+        return success('Dentist schedule synchronized with booking.', input.id)
       }
-      return success('Dentist schedule synchronized with booking.')
+
+      const createdSchedule = await payload.create({
+        collection: 'dentist-schedules',
+        overrideAccess: false,
+        user,
+        data: scheduleData,
+      })
+      return success('Dentist schedule synchronized with booking.', String(createdSchedule.id))
     }
 
     if (input.operation === 'update-unavailable-dates' && input.id) {
