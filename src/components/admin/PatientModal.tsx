@@ -23,7 +23,9 @@ export function PatientModal({
 }) {
   const formRef = useRef<HTMLFormElement>(null)
 
-  const history = data.appointments.filter((a) => idOf(a.patient) === patient.id)
+  const history = data.appointments.filter(
+  (a) => idOf(a.patient) === String(patient.id),
+)
 
   const [values, setValues] = useState({
     firstName: patient.firstName,

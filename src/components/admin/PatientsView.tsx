@@ -66,7 +66,9 @@ export function PatientsView({ data, run }: { data: ClinicData; run: RunAction }
                   <td className="px-5 py-4">{formatPhilippineMobileNumber(p.contactNumber)}</td>
                   <td className="px-5 py-4">{new Date(p.createdAt).toLocaleDateString()}</td>
                   <td className="px-5 py-4">
-                    {data.appointments.filter((a) => idOf(a.patient) === p.id).length}
+                    {data.appointments.filter(
+                    (a) => idOf(a.patient) === String(p.id)
+                  ).length}
                   </td>
                   <td className="px-5 py-4">
                     <Button variant="ghost" onClick={() => setSelected(p)}>
