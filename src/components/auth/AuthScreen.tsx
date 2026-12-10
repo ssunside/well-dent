@@ -1,3 +1,4 @@
+
 'use client'
 
 import Link from 'next/link'
@@ -7,6 +8,7 @@ import type { User } from '@/lib/clinic/types'
 import { loginAction, registerAction, type ActionResult } from '@/app/(frontend)/actions'
 import { useRouter } from 'next/navigation'
 import { formatPhilippineMobileNumber } from '@/lib/clinic/contact'
+import { personNameError } from '@/lib/clinic/name'
 
 export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
   const router = useRouter()
@@ -20,6 +22,7 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
     event.preventDefault()
     const form = event.currentTarget
     const values = Object.fromEntries(new FormData(form))
+
     startTransition(async () => {
       const response =
         mode === 'login'
@@ -37,14 +40,18 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
               password: String(values.password),
               confirmPassword: String(values.confirmPassword),
             })
+
       setResult(response)
+
       if (!response.ok) return
+
       if (mode === 'register') {
         form.reset()
         setShowPassword(false)
         setMode('login')
         return
       }
+
       router.replace('/')
       router.refresh()
     })
@@ -55,6 +62,7 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
       <section className="relative hidden overflow-hidden bg-[#20365F] p-14 text-white lg:flex lg:flex-col">
         <div className="absolute -bottom-36 -left-28 size-96 rounded-full bg-[#6d8fcd]/25" />
         <div className="absolute -bottom-44 left-36 size-96 rounded-full bg-[#9ab3e5]/20" />
+
         <div className="relative flex items-center gap-4">
           <span className="grid size-14 place-items-center rounded-2xl bg-white/10">
             <Icon name="tooth" className="size-9" />
@@ -64,6 +72,7 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
             <p className="text-blue-100">Dental Care</p>
           </div>
         </div>
+
         <div className="relative my-auto max-w-lg">
           <p className="mb-4 text-sm font-semibold uppercase tracking-[.2em] text-[#a9c6ff]">
             Complete dental care
@@ -86,10 +95,12 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
             </span>
           </div>
         </div>
+
         <p className="relative text-sm text-blue-200">
           WellDent Dental Care · Your smile is our priority.
         </p>
       </section>
+
       <section className="flex items-center justify-center p-5 sm:p-10">
         <div className="w-full max-w-lg">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
@@ -98,11 +109,13 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
             </span>
             <strong className="text-xl text-[#20365F]">WellDent Dental Care</strong>
           </div>
+
           {mode === 'register' && (
             <p className="text-sm font-semibold uppercase tracking-[.18em] text-[#315C9B]">
               Join WellDent
             </p>
           )}
+
           <h2
             className={`${mode === 'register' ? 'mt-2' : ''} text-4xl font-bold tracking-tight text-[#172B52]`}
           >
@@ -112,6 +125,7 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
                 ? 'ADMIN LOG IN'
                 : 'PATIENT LOG IN'}
           </h2>
+
           <p className="mt-3 text-[#657594]">
             {mode === 'register'
               ? 'Your appointment journey starts here.'
@@ -119,6 +133,7 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
                 ? 'Securely manage appointments, patients, dentists, schedules, and clinic reports.'
                 : 'Access your appointments and patient dashboard.'}
           </p>
+
           <form onSubmit={submit} noValidate className="mt-8 grid gap-5">
             {mode === 'register' && (
               <div className="grid gap-4 sm:grid-cols-2">
@@ -128,18 +143,42 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
                     name="firstName"
                     required
                     aria-invalid={Boolean(fieldError('firstName'))}
+                    onChange={(event) => {
+                      const message = personNameError('First name', event.target.value)
+                      setResult((current) => ({
+                        ok: false,
+                        message: current?.message ?? '',
+                        fieldErrors: {
+                          ...current?.fieldErrors,
+                          firstName: message,
+                        },
+                      }))
+                    }}
                   />
                 </Field>
+
                 <Field label="Last Name" error={fieldError('lastName')}>
                   <input
                     className={`${inputClass} ${fieldError('lastName') ? invalidInputClass : ''}`}
                     name="lastName"
                     required
                     aria-invalid={Boolean(fieldError('lastName'))}
+                    onChange={(event) => {
+                      const message = personNameError('Last name', event.target.value)
+                      setResult((current) => ({
+                        ok: false,
+                        message: current?.message ?? '',
+                        fieldErrors: {
+                          ...current?.fieldErrors,
+                          lastName: message,
+                        },
+                      }))
+                    }}
                   />
                 </Field>
               </div>
             )}
+
             <Field label="Email Address" error={fieldError('email')}>
               <input
                 className={`${inputClass} ${fieldError('email') ? invalidInputClass : ''}`}
@@ -150,6 +189,7 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
                 aria-invalid={Boolean(fieldError('email'))}
               />
             </Field>
+
             {mode === 'register' && (
               <Field label="Contact Number" error={fieldError('contactNumber')}>
                 <input
@@ -163,11 +203,14 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
                   required
                   aria-invalid={Boolean(fieldError('contactNumber'))}
                   onChange={(event) => {
-                    event.currentTarget.value = formatPhilippineMobileNumber(event.currentTarget.value)
+                    event.currentTarget.value = formatPhilippineMobileNumber(
+                      event.currentTarget.value,
+                    )
                   }}
                 />
               </Field>
             )}
+
             <Field label="Password" error={fieldError('password')}>
               <div className="relative">
                 <input
@@ -187,12 +230,14 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
                   {showPassword ? 'Hide' : 'Show'}
                 </button>
               </div>
+
               {mode === 'register' && !fieldError('password') && (
                 <span className="text-xs font-normal text-[#657594]">
                   At least 8 characters with uppercase, lowercase, and a number.
                 </span>
               )}
             </Field>
+
             {mode === 'register' && (
               <Field label="Confirm Password" error={fieldError('confirmPassword')}>
                 <input
@@ -206,11 +251,14 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
                 />
               </Field>
             )}
+
             {mode === 'login' && (
               <div className="flex items-center justify-between text-sm">
                 <label className="flex items-center gap-2 text-[#657594]">
-                  <input type="checkbox" name="remember" className="accent-[#20365F]" /> Remember me
+                  <input type="checkbox" name="remember" className="accent-[#20365F]" />
+                  Remember me
                 </label>
+
                 <button
                   type="button"
                   onClick={() =>
@@ -226,6 +274,7 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
                 </button>
               </div>
             )}
+
             {result && (!result.fieldErrors || result.ok) && (
               <p
                 role="status"
@@ -234,6 +283,7 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
                 {result.message}
               </p>
             )}
+
             <Button type="submit" disabled={pending} className="mt-1 w-full py-3">
               {pending
                 ? 'Please wait…'
@@ -244,6 +294,7 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
                   : 'Create Account'}
             </Button>
           </form>
+
           {portal === 'patient' && (
             <p className="mt-7 text-center text-sm text-[#657594]">
               {mode === 'login' ? 'New to WellDent?' : 'Already have an account?'}{' '}
@@ -258,6 +309,7 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
               </button>
             </p>
           )}
+
           <div className="mt-9 flex justify-end">
             {portal === 'patient' ? (
               <Link

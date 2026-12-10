@@ -19,6 +19,7 @@ import {
   useDentistPhotos,
 } from '@/components/ui/DentistPhotos'
 import { idOf, prettyDate, clinicDate } from '@/lib/clinic/format'
+import { personNameError } from '@/lib/clinic/name'
 import { activeSchedules, dentistIsAvailable } from '@/lib/clinic/availability'
 import { formatPhilippineMobileNumber, isValidPhilippineMobileNumber } from '@/lib/clinic/contact'
 import type { ClinicData, RunAction, Dentist } from '@/lib/clinic/types'
@@ -187,13 +188,17 @@ function DentistModal({
   const [view, setView] = useState<'grid' | 'list'>('grid')
   const saver = useRunner(run)
   const availableServices = data.services.filter((service) => service.active && !service.archived)
+  const allServicesSelected =
+    availableServices.length > 0 && availableServices.every((service) => selected.includes(idOf(service)))
+  const noServicesSelected = selected.length === 0
   const visibleServices = availableServices.filter((service) =>
     service.name.toLowerCase().includes(search.toLowerCase()),
   )
   const selectedServices = data.services.filter((service) => selected.includes(idOf(service)))
   const fieldError = (key: keyof typeof values, value: string) => {
+    if (key === 'fullName') return personNameError('Full name', value)
     if (!value.trim())
-      return `${key === 'fullName' ? 'Full name' : key === 'email' ? 'Email address' : 'Contact number'} is required.`
+      return `${key === 'email' ? 'Email address' : 'Contact number'} is required.`
     if (key === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
       return 'Enter a valid email address.'
     if (key === 'contactNumber' && !isValidPhilippineMobileNumber(value))
@@ -204,7 +209,7 @@ function DentistModal({
     const nextValue =
       key === 'contactNumber' ? formatPhilippineMobileNumber(value) : value
     setValues((current) => ({ ...current, [key]: nextValue }))
-    if (errors[key]) setErrors((current) => ({ ...current, [key]: fieldError(key, nextValue) }))
+    setErrors((current) => ({ ...current, [key]: fieldError(key, nextValue) }))
   }
   const toggle = (id: string) => {
     setSelected((items) => {
@@ -227,7 +232,8 @@ function DentistModal({
       target?.focus({ preventScroll: true })
     })
   }
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
+
+    const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const found = {
       fullName: fieldError('fullName', values.fullName),
@@ -266,9 +272,6 @@ function DentistModal({
     <Modal title={dentist ? 'Edit Dentist' : 'Add New Dentist'} onClose={onClose} wide>
       <form ref={formRef} onSubmit={submit} noValidate className="grid min-w-0 grid-cols-1 gap-5">
         <section className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
-          <h3 className="font-bold sm:col-span-2">
-            <span className="text-[#315C9B]">01.</span> Personal Information
-          </h3>
           <div className="sm:col-span-2">
             <PhotoField
               name={values.fullName}
@@ -318,9 +321,6 @@ function DentistModal({
           </Field>
         </section>
         <section className="grid min-w-0 grid-cols-1 gap-4">
-          <h3 className="font-bold">
-            <span className="text-[#315C9B]">02.</span> Professional Information
-          </h3>
           <Field label="Specialization *" error={errors.specialization} reserveError>
             <select
               name="specialization"
@@ -371,6 +371,7 @@ function DentistModal({
               <div className="flex gap-2">
                 <Button
                   type="button"
+                  variant={allServicesSelected ? 'primary' : 'secondary'}
                   disabled={!availableServices.length}
                   onClick={() => setSelected(availableServices.map(idOf))}
                 >
@@ -378,7 +379,7 @@ function DentistModal({
                 </Button>
                 <Button
                   type="button"
-                  variant="secondary"
+                  variant={noServicesSelected ? 'primary' : 'secondary'}
                   disabled={!selected.length}
                   onClick={() => setSelected([])}
                 >

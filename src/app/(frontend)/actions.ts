@@ -5,6 +5,7 @@ import { getPayload, type Where } from 'payload'
 import { appAuth } from '@/lib/app-auth'
 import { isDentalSpecialization, type DentalSpecialization } from '@/lib/clinic/specializations'
 import { isValidPhilippineMobileNumber, normalizePhilippineMobileNumber } from '@/lib/clinic/contact'
+import { personNameError } from '@/lib/clinic/name'
 
 export type ActionResult = {
   ok: boolean
@@ -113,8 +114,10 @@ export async function registerAction(input: {
   const confirmPassword = String(input.confirmPassword ?? '')
   const fieldErrors: Record<string, string> = {}
 
-  if (!firstName) fieldErrors.firstName = 'First name is required.'
-  if (!lastName) fieldErrors.lastName = 'Last name is required.'
+  const firstNameError = personNameError('First name', firstName)
+  const lastNameError = personNameError('Last name', lastName)
+  if (firstNameError) fieldErrors.firstName = firstNameError
+  if (lastNameError) fieldErrors.lastName = lastNameError
   if (!email) fieldErrors.email = 'Email address is required.'
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     fieldErrors.email = 'Enter a valid email address.'
@@ -215,7 +218,8 @@ export async function mutateAction(input: MutationInput): Promise<ActionResult> 
           service: toRelationId(service),
           date,
           time,
-          status: 'confirmed',
+
+                    status: 'confirmed',
           priceSnapshot: 0,
           durationSnapshot: 30,
         },
@@ -334,8 +338,10 @@ export async function mutateAction(input: MutationInput): Promise<ActionResult> 
       const lastName = clean(data.lastName)
       const contactNumber = normalizePhilippineMobileNumber(data.contactNumber)
       const errors: Record<string, string> = {}
-      if (!firstName) errors.firstName = 'First name is required.'
-      if (!lastName) errors.lastName = 'Last name is required.'
+      const firstNameError = personNameError('First name', firstName)
+      const lastNameError = personNameError('Last name', lastName)
+      if (firstNameError) errors.firstName = firstNameError
+      if (lastNameError) errors.lastName = lastNameError
       if (!contactNumber) errors.contactNumber = 'Contact number is required.'
       else if (!isValidPhilippineMobileNumber(contactNumber))
         errors.contactNumber = 'Use the format +63 9XXXXXXXXX.'
@@ -434,7 +440,8 @@ export async function mutateAction(input: MutationInput): Promise<ActionResult> 
             overrideAccess: false,
             user,
             data: serviceData,
-          })
+
+                      })
         }
       }
       return success('Dental service saved.')
@@ -470,7 +477,8 @@ export async function mutateAction(input: MutationInput): Promise<ActionResult> 
         ? [...new Set(data.services.map((value) => idOfRelationship(value)).filter(Boolean))]
         : []
       const errors: Record<string, string> = {}
-      if (!fullName) errors.fullName = 'Full name is required.'
+      const fullNameError = personNameError('Full name', fullName)
+      if (fullNameError) errors.fullName = fullNameError
       if (!isDentalSpecialization(specialization))
         errors.specialization = 'Choose a valid specialization.'
       if (!email) errors.email = 'Email address is required.'
@@ -652,7 +660,8 @@ export async function mutateAction(input: MutationInput): Promise<ActionResult> 
         const [hour, minute] = value.split(':').map(Number)
         return hour * 60 + minute
       }
-      const errors: Record<string, string> = {}
+
+            const errors: Record<string, string> = {}
       if (!label) errors.label = 'Schedule label is required.'
       if (!dentistId) errors.dentist = 'Choose a dentist.'
       if (
@@ -735,8 +744,10 @@ export async function mutateAction(input: MutationInput): Promise<ActionResult> 
       const lastName = clean(data.lastName)
       const contactNumber = normalizePhilippineMobileNumber(data.contactNumber)
       const errors: Record<string, string> = {}
-      if (!firstName) errors.firstName = 'First Name is required.'
-      if (!lastName) errors.lastName = 'Last Name is required.'
+      const firstNameError = personNameError('First Name', firstName)
+      const lastNameError = personNameError('Last Name', lastName)
+      if (firstNameError) errors.firstName = firstNameError
+      if (lastNameError) errors.lastName = lastNameError
       if (!contactNumber) errors.contactNumber = 'Contact Number is required.'
       else if (!isValidPhilippineMobileNumber(contactNumber))
         errors.contactNumber = 'Use the format +63 9XXXXXXXXX.'
