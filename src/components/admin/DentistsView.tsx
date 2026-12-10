@@ -19,7 +19,7 @@ import {
   useDentistPhotos,
 } from '@/components/ui/DentistPhotos'
 import { idOf, prettyDate, clinicDate } from '@/lib/clinic/format'
-import { dentistIsAvailable } from '@/lib/clinic/availability'
+import { activeSchedules, dentistIsAvailable } from '@/lib/clinic/availability'
 import { formatPhilippineMobileNumber, isValidPhilippineMobileNumber } from '@/lib/clinic/contact'
 import type { ClinicData, RunAction, Dentist } from '@/lib/clinic/types'
 import { DENTAL_SPECIALIZATIONS } from '@/lib/clinic/specializations'
@@ -77,12 +77,19 @@ export function DentistsView({ data, run }: { data: ClinicData; run: RunAction }
               <p>{formatPhilippineMobileNumber(dentist.contactNumber)}</p>
               <p>
                 Schedule:{' '}
-                {data.schedules.find((s) => idOf(s.dentist) === dentist.id)?.label ??
+                {data.schedules.find((s) => idOf(s.dentist) === idOf(dentist))?.label ??
                   'Not configured'}
               </p>
             </div>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#edf0f5] pt-4">
-              <Status value={dentistIsAvailable(data, dentist.id) ? 'available' : 'unavailable'} />
+              <Status
+                value={
+                  dentistIsAvailable(data, dentist.id) &&
+                  activeSchedules(data, dentist.id).length > 0
+                    ? 'available'
+                    : 'unavailable'
+                }
+              />
               <div className="flex gap-2">
                 <Button variant="ghost" onClick={() => setEdit(dentist)}>
                   Edit
@@ -168,8 +175,10 @@ function DentistModal({
   const [specialization, setSpecialization] = useState(dentist?.specialization ?? '')
   const [errors, setErrors] = useState<Record<string, string>>({})
   const existingIds = (dentist?.services ?? []).map(idOf)
+  // Payload relationship IDs can arrive as numbers while form state uses strings.
+  // Normalize both sides before comparing so existing services remain checked on edit.
   const initialSelectedIds = existingIds.filter((id) => {
-    const service = data.services.find((item) => item.id === id)
+    const service = data.services.find((item) => idOf(item) === id)
     return service?.active && !service.archived
   })
   const [selected, setSelected] = useState(initialSelectedIds)
@@ -181,7 +190,7 @@ function DentistModal({
   const visibleServices = availableServices.filter((service) =>
     service.name.toLowerCase().includes(search.toLowerCase()),
   )
-  const selectedServices = data.services.filter((service) => selected.includes(service.id))
+  const selectedServices = data.services.filter((service) => selected.includes(idOf(service)))
   const fieldError = (key: keyof typeof values, value: string) => {
     if (!value.trim())
       return `${key === 'fullName' ? 'Full name' : key === 'email' ? 'Email address' : 'Contact number'} is required.`
@@ -363,7 +372,7 @@ function DentistModal({
                 <Button
                   type="button"
                   disabled={!availableServices.length}
-                  onClick={() => setSelected(availableServices.map((service) => service.id))}
+                  onClick={() => setSelected(availableServices.map(idOf))}
                 >
                   Select All
                 </Button>
@@ -397,8 +406,8 @@ function DentistModal({
                 >
                   <input
                     type="checkbox"
-                    checked={selected.includes(service.id)}
-                    onChange={() => toggle(service.id)}
+                    checked={selected.includes(idOf(service))}
+                    onChange={() => toggle(idOf(service))}
                     className="size-4 accent-[#20365F]"
                   />
                   <span className="font-medium">{service.name}</span>

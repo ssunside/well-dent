@@ -467,7 +467,7 @@ export async function mutateAction(input: MutationInput): Promise<ActionResult> 
       const email = clean(data.email).toLowerCase()
       const specialization = clean(data.specialization)
       const requestedServices = Array.isArray(data.services)
-        ? [...new Set(data.services.map(clean).filter(Boolean))]
+        ? [...new Set(data.services.map((value) => idOfRelationship(value)).filter(Boolean))]
         : []
       const errors: Record<string, string> = {}
       if (!fullName) errors.fullName = 'Full name is required.'

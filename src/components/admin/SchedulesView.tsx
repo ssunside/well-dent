@@ -344,6 +344,7 @@ function ScheduleModal({
   const [removeDate, setRemoveDate] = useState<string | null>(null)
   const [dateError, setDateError] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [active, setActive] = useState(schedule?.active ?? true)
   const saver = useRunner(run)
 
   const addDates = () => {
@@ -386,7 +387,7 @@ function ScheduleModal({
       startTime: String(form.get('startTime')),
       endTime: String(form.get('endTime')),
       slotMinutes: Number(form.get('slotMinutes')),
-      active: form.get('active') === 'on',
+      active,
       unavailableDates: dates,
     }
     const found = {
@@ -748,7 +749,8 @@ function ScheduleModal({
           <input
             name="active"
             type="checkbox"
-            defaultChecked={schedule?.active ?? true}
+            checked={active}
+            onChange={(event) => setActive(event.target.checked)}
             className="size-4 accent-[#20365F]"
           />{' '}
           Active schedule

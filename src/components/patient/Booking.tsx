@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { Button, Card, Field, Icon, PageTitle, inputClass } from '@/components/ui/ui'
 import { BookingCalendar } from '@/components/ui/BookingCalendar'
 import { DentistAvatar, useDentistPhotos } from '@/components/ui/DentistPhotos'
-import { money, prettyDate, prettyTime, clinicDate } from '@/lib/clinic/format'
+import { idOf, money, prettyDate, prettyTime, clinicDate } from '@/lib/clinic/format'
 import {
   WEEKEND_MESSAGE,
   isWeekend,
@@ -34,16 +34,14 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
     return () => window.clearInterval(timer)
   }, [])
 
-  const selectedService = activeServices.find((service) => service.id === serviceId)
+  const selectedService = activeServices.find((service) => idOf(service) === serviceId)
   const availableDentists = data.dentists.filter(
     (dentist) =>
       dentistIsAvailable(data, dentist.id) &&
-      (dentist.services ?? []).some((service) =>
-        typeof service === 'string' ? service === serviceId : service.id === serviceId,
-      ) &&
+      (dentist.services ?? []).some((service) => idOf(service) === serviceId) &&
       activeSchedules(data, dentist.id).length > 0,
   )
-  const selectedDentist = availableDentists.find((dentist) => dentist.id === dentistId)
+  const selectedDentist = availableDentists.find((dentist) => idOf(dentist) === dentistId)
 
   const slotsInfo = (day: string, now = clock) =>
     getSlots(
@@ -145,17 +143,17 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
             <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {activeServices.map((service) => (
                 <button
-                  aria-pressed={serviceId === service.id}
-                  key={service.id}
+                  aria-pressed={serviceId === idOf(service)}
+                  key={idOf(service)}
                   onClick={() => {
-                    setServiceId(service.id)
+                    setServiceId(idOf(service))
                     setDentistId('')
                     setDate('')
                     setTime('')
                     setBookingError('')
                     setStep(2)
                   }}
-                  className={`rounded-2xl border p-5 text-left ${serviceId === service.id ? 'border-[#315C9B] bg-[#f1f5ff] ring-2 ring-[#315C9B]/15' : 'border-[#e0e6f1] hover:border-[#9fb1d5]'}`}
+                  className={`rounded-2xl border p-5 text-left ${serviceId === idOf(service) ? 'border-[#315C9B] bg-[#f1f5ff] ring-2 ring-[#315C9B]/15' : 'border-[#e0e6f1] hover:border-[#9fb1d5]'}`}
                 >
                   <Icon name="tooth" className="size-9 text-[#315C9B]" />
                   <strong className="mt-4 block">{service.name}</strong>
@@ -180,16 +178,16 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
             <div className="mt-5 grid gap-4 md:grid-cols-2">
               {availableDentists.map((dentist) => (
                 <button
-                  key={dentist.id}
-                  aria-pressed={dentistId === dentist.id}
+                  key={idOf(dentist)}
+                  aria-pressed={dentistId === idOf(dentist)}
                   onClick={() => {
-                    setDentistId(dentist.id)
+                    setDentistId(idOf(dentist))
                     setDate('')
                     setTime('')
                     setBookingError('')
                     setStep(3)
                   }}
-                  className={`flex items-center gap-4 rounded-2xl border p-5 text-left ${dentistId === dentist.id ? 'border-[#315C9B] bg-[#f1f5ff] ring-2 ring-[#315C9B]/15' : 'border-[#e0e6f1]'}`}
+                  className={`flex items-center gap-4 rounded-2xl border p-5 text-left ${dentistId === idOf(dentist) ? 'border-[#315C9B] bg-[#f1f5ff] ring-2 ring-[#315C9B]/15' : 'border-[#e0e6f1]'}`}
                 >
                   <DentistAvatar
                     name={dentist.fullName}
