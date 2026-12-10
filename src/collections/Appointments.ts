@@ -23,6 +23,29 @@ const relationNumber = (value: unknown): number => {
   return id
 }
 
+const manilaDate = (date = new Date()) =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Manila',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date)
+
+const cancellationRestriction = (appointmentDate: string) => {
+  const today = manilaDate()
+  const [year, month, day] = today.split('-').map(Number)
+  const tomorrowDate = new Date(Date.UTC(year, month - 1, day + 1))
+    .toISOString()
+    .slice(0, 10)
+  if (appointmentDate === today)
+    return "Can't cancel on the same day."
+  if (appointmentDate === tomorrowDate)
+    return 'You can’t cancel an appointment one day before its scheduled date.'
+  if (appointmentDate < today)
+    return 'This appointment date has already passed and can no longer be cancelled.'
+  return null
+}
+
 const minutes = (value: unknown) => {
   const [hour, minute] = String(value).split(':').map(Number)
   return hour * 60 + minute
@@ -67,12 +90,28 @@ const validateAppointment: CollectionBeforeChangeHook = async ({
         throw new Error('Only confirmed appointments can be cancelled.')
       }
 
-      const allowedFields = ['status', 'cancellationReason']
-      const submittedFields = Object.keys(data)
+      if (data.status === 'cancelled') {
+        const restriction = cancellationRestriction(String(originalDoc.date).slice(0, 10))
+        if (restriction) throw new Error(restriction)
+      }
 
-      if (
-        submittedFields.some((field) => !allowedFields.includes(field))
-      ) {
+      const allowedFields = ['status', 'cancellationReason']
+      const relationshipFields = ['patient', 'dentist', 'service']
+      const changedProtectedFields = Object.keys(data).filter((field) => {
+        if (allowedFields.includes(field)) return false
+        if (!(field in originalDoc)) return false
+
+        const currentValue = data[field]
+        const originalValue = originalDoc[field as keyof typeof originalDoc]
+
+        if (relationshipFields.includes(field)) {
+          return relationId(currentValue) !== relationId(originalValue)
+        }
+
+        return JSON.stringify(currentValue) !== JSON.stringify(originalValue)
+      })
+
+      if (changedProtectedFields.length > 0) {
         throw new Error('Patients are not allowed to modify appointment details.')
       }
 

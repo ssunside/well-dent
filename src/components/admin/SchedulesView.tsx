@@ -36,12 +36,6 @@ export function SchedulesView({ data, run }: { data: ClinicData; run: RunAction 
   const [edit, setEdit] = useState<Schedule | null | 'new'>(null)
   const [removing, setRemoving] = useState<Schedule | null>(null)
   const [filter, setFilter] = useState('')
-  const [editing, setEditing] = useState<{
-    schedule: Schedule
-    date: string
-    reason: string
-  } | null>(null)
-  const [deleting, setDeleting] = useState<{ schedule: Schedule; date: string } | null>(null)
   const [scheduleOverrides, setScheduleOverrides] = useState<Record<string, Schedule>>({})
   const [newSchedules, setNewSchedules] = useState<Schedule[]>([])
   const remover = useRunner(run)
@@ -68,6 +62,13 @@ export function SchedulesView({ data, run }: { data: ClinicData; run: RunAction 
     ...data.schedules.map((schedule) => scheduleOverrides[schedule.id] ?? schedule),
     ...newSchedules.filter((added) => !data.schedules.some((item) => item.id === added.id)),
   ].filter((schedule) => !itemOf(schedule.dentist, data.dentists)?.archived)
+  // Payload relationship IDs may arrive as numbers while idOf() returns strings.
+  // Normalize both sides so dentists with an existing schedule are always excluded.
+  const dentistsWithSchedules = new Set(schedules.map((item) => String(idOf(item.dentist))))
+  const dentistsAvailableForSchedule = data.dentists.filter(
+    (dentist) =>
+      !dentist.archived && !dentistsWithSchedules.has(String(dentist.id)),
+  )
   const rows = schedules
     .filter((schedule) => !filter || idOf(schedule.dentist) === filter)
     .flatMap((schedule) => datesOf(schedule).map((item) => ({ schedule, ...item })))
@@ -155,7 +156,7 @@ export function SchedulesView({ data, run }: { data: ClinicData; run: RunAction 
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="bg-[#f7f9fd] text-[#526481]">
               <tr>
-                {['Dentist', 'Date', 'Day', 'Reason', 'Actions'].map((h) => (
+                {['Dentist', 'Date', 'Day', 'Reason'].map((h) => (
                   <th key={h} className="px-5 py-3 font-semibold">
                     {h}
                   </th>
@@ -175,27 +176,6 @@ export function SchedulesView({ data, run }: { data: ClinicData; run: RunAction 
                     )}
                   </td>
                   <td className="px-5 py-4">{row.reason || '—'}</td>
-                  <td className="px-5 py-4">
-                    <div className="flex gap-2">
-                      <Button
-                        variant="ghost"
-                        onClick={() =>
-                          setEditing({ schedule: row.schedule, date: row.date, reason: row.reason })
-                        }
-                      >
-                        Edit
-                      </Button>
-                      <Button
-                        variant="danger"
-                        onClick={() => {
-                          remover.setError('')
-                          setDeleting({ schedule: row.schedule, date: row.date })
-                        }}
-                      >
-                        Remove
-                      </Button>
-                    </div>
-                  </td>
                 </tr>
               ))}
             </tbody>
@@ -211,7 +191,7 @@ export function SchedulesView({ data, run }: { data: ClinicData; run: RunAction 
       {edit && (
         <ScheduleModal
           schedule={edit === 'new' ? null : edit}
-          data={data}
+          availableDentists={dentistsAvailableForSchedule}
           run={run}
           onSaved={saveScheduleLocally}
           onClose={() => setEdit(null)}
@@ -237,138 +217,19 @@ export function SchedulesView({ data, run }: { data: ClinicData; run: RunAction 
           </p>
         </ConfirmDialog>
       )}
-      {deleting && (
-        <ConfirmDialog
-          title="Remove unavailable date?"
-          confirmLabel="Remove Date"
-          busy={remover.busy}
-          error={remover.error}
-          onClose={() => setDeleting(null)}
-          onConfirm={async () => {
-            const unavailableDates = datesOf(deleting.schedule).filter(
-              (item) => item.date !== deleting.date,
-            )
-            if (
-              (
-                await remover.exec({
-                  operation: 'update-unavailable-dates',
-                  id: deleting.schedule.id,
-                  data: { unavailableDates },
-                })
-              ).ok
-            ) {
-              saveScheduleLocally({ ...deleting.schedule, unavailableDates })
-              setDeleting(null)
-            }
-          }}
-        >
-          <p>
-            {itemOf(deleting.schedule.dentist, data.dentists)?.fullName} will become available on{' '}
-            <strong>{weekdayDate(deleting.date)}</strong>, and patients can book that date when time
-            slots are open. Other unavailable dates are kept.
-          </p>
-        </ConfirmDialog>
-      )}
-      {editing && (
-        <DateEditDialog
-          target={editing}
-          data={data}
-          run={run}
-          onSaved={(unavailableDates) =>
-            saveScheduleLocally({ ...editing.schedule, unavailableDates })
-          }
-          onClose={() => setEditing(null)}
-        />
-      )}
     </>
-  )
-}
-
-function DateEditDialog({
-  target,
-  data,
-  run,
-  onSaved,
-  onClose,
-}: {
-  target: { schedule: Schedule; date: string; reason: string }
-  data: ClinicData
-  run: RunAction
-  onSaved: (unavailableDates: UnavailableDate[]) => void
-  onClose: () => void
-}) {
-  const [date, setDate] = useState(target.date)
-  const [reason, setReason] = useState(target.reason)
-  const [problem, setProblem] = useState('')
-  const saver = useRunner(run)
-  const submit = async (event: FormEvent) => {
-    event.preventDefault()
-    if (!date) return setProblem('Choose a date.')
-    if (isWeekend(date)) return setProblem(WEEKEND_MESSAGE)
-    const others = datesOf(target.schedule).filter((item) => item.date !== target.date)
-    if (others.some((item) => item.date === date))
-      return setProblem('That date is already marked unavailable for this dentist.')
-    setProblem('')
-    const unavailableDates = [...others, { date, reason }]
-    if (
-      (
-        await saver.exec({
-          operation: 'update-unavailable-dates',
-          id: target.schedule.id,
-          data: { unavailableDates },
-        })
-      ).ok
-    ) {
-      onSaved(unavailableDates)
-      onClose()
-    }
-  }
-  return (
-    <Modal title="Edit Unavailable Date" onClose={onClose}>
-      <form onSubmit={submit} noValidate className="grid gap-4">
-        <p className="text-sm text-[#526481]">
-          {itemOf(target.schedule.dentist, data.dentists)?.fullName}
-        </p>
-        <WeekdayDateField
-          label="Date"
-          date={date}
-          onDate={(value) => {
-            setDate(value)
-            setProblem('')
-          }}
-        />
-        <FormError message={isWeekend(date) ? '' : problem} />
-        <Field label="Reason">
-          <input
-            className={inputClass}
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-            placeholder="Reason (leave, absence)"
-          />
-        </Field>
-        <FormError message={saver.error} />
-        <div className="flex flex-wrap justify-end gap-3">
-          <Button type="button" variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button type="submit" disabled={saver.busy}>
-            {saver.busy ? 'Saving…' : 'Save Changes'}
-          </Button>
-        </div>
-      </form>
-    </Modal>
   )
 }
 
 function ScheduleModal({
   schedule,
-  data,
+  availableDentists,
   run,
   onSaved,
   onClose,
 }: {
   schedule: Schedule | null
-  data: ClinicData
+  availableDentists: ClinicData['dentists']
   run: RunAction
   onSaved: (schedule: Schedule) => void
   onClose: () => void
@@ -417,11 +278,17 @@ function ScheduleModal({
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
+    if (from || to || reason.trim() || editingDate) {
+      setDateError(
+        'You selected an unavailable date or reason but did not add it to the list. Click “+ Add to list” before saving the schedule.',
+      )
+      return
+    }
     if (isWeekend(from) || isWeekend(to)) return setDateError(WEEKEND_MESSAGE)
     const values: Schedule = {
       id: schedule?.id ?? '',
       label: String(form.get('label')),
-      dentist: String(form.get('dentist')),
+      dentist: schedule ? idOf(schedule.dentist) : String(form.get('dentist')),
       workingDays: form.getAll('workingDays').map(String),
       startTime: String(form.get('startTime')),
       endTime: String(form.get('endTime')),
@@ -431,7 +298,7 @@ function ScheduleModal({
     }
     const found = {
       label: values.label.trim() ? '' : 'Schedule label is required.',
-      dentist: values.dentist ? '' : 'Choose a dentist.',
+      dentist: schedule || values.dentist ? '' : 'Choose a dentist.',
       workingDays: values.workingDays.length ? '' : 'Choose at least one weekday.',
       hours: validWorkingHours(values) ? '' : 'Choose hours and a slot duration that fit.',
     }
@@ -487,10 +354,10 @@ function ScheduleModal({
         style={{ display: 'flex', flexDirection: 'column', gap: 20, width: '100%', minWidth: 0 }}
       >
         <div
-          className="grid items-start gap-4 sm:grid-cols-2"
+          className={`grid items-start gap-4 ${schedule ? 'grid-cols-1' : 'sm:grid-cols-2'}`}
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            gridTemplateColumns: schedule ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))',
             gap: 16,
             width: '100%',
             minWidth: 0,
@@ -510,29 +377,32 @@ function ScheduleModal({
               onChange={() => setErrors((current) => ({ ...current, label: '' }))}
             />
           </Field>
-          <Field
-            label="Dentist"
-            error={errors.dentist}
-            style={{ display: 'grid', gap: 4, minWidth: 0 }}
-          >
-            <select
-              name="dentist"
-              style={{ width: '100%', minWidth: 0, minHeight: 44 }}
-              className={`${inputClass} ${errors.dentist ? invalidInputClass : ''}`}
-              defaultValue={idOf(schedule?.dentist)}
-              aria-invalid={Boolean(errors.dentist)}
-              onChange={() => setErrors((current) => ({ ...current, dentist: '' }))}
+          {!schedule && (
+            <Field
+              label="Dentist"
+              error={errors.dentist}
+              style={{ display: 'grid', gap: 4, minWidth: 0 }}
             >
-              <option value="">Select dentist</option>
-              {data.dentists
-                .filter((d) => !d.archived || d.id === idOf(schedule?.dentist))
-                .map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.fullName}
+              <select
+                name="dentist"
+                style={{ width: '100%', minWidth: 0, minHeight: 44 }}
+                className={`${inputClass} ${errors.dentist ? invalidInputClass : ''}`}
+                defaultValue=""
+                aria-invalid={Boolean(errors.dentist)}
+                onChange={() => setErrors((current) => ({ ...current, dentist: '' }))}
+              >
+                <option value="">Select dentist</option>
+                {availableDentists.map((dentist) => (
+                  <option key={dentist.id} value={dentist.id}>
+                    {dentist.fullName}
                   </option>
                 ))}
-            </select>
-          </Field>
+              </select>
+              {!availableDentists.length && (
+                <p className="text-xs text-[#526481]">All active dentists already have a schedule.</p>
+              )}
+            </Field>
+          )}
         </div>
         <fieldset
           style={{ width: '100%', minWidth: 0, margin: 0 }}
@@ -727,7 +597,10 @@ function ScheduleModal({
                 className={inputClass}
                 style={{ width: '100%', minWidth: 0, minHeight: 44 }}
                 value={reason}
-                onChange={(event) => setReason(event.target.value)}
+                onChange={(event) => {
+                  setReason(event.target.value)
+                  setDateError('')
+                }}
                 placeholder="Reason (leave, absence)"
               />
             </Field>
@@ -740,7 +613,10 @@ function ScheduleModal({
                   key={chip}
                   type="button"
                   aria-pressed={reason === chip}
-                  onClick={() => setReason(chip)}
+                  onClick={() => {
+                    setReason(chip)
+                    setDateError('')
+                  }}
                   className={`min-h-10 rounded-full border px-4 text-sm ${reason === chip ? 'border-[#315C9B] bg-[#EAF0FF] font-semibold' : 'border-[#d6deed] bg-white'}`}
                 >
                   {chip}

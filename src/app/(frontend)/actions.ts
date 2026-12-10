@@ -65,6 +65,35 @@ const idOfRelationship = (value: unknown) =>
     ? String((value as { id: string | number }).id)
     : String(value)
 
+const clinicToday = () => {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Manila',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date())
+  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? ''
+  return `${part('year')}-${part('month')}-${part('day')}`
+}
+
+const patientCancellationError = (appointmentDate: unknown) => {
+  const date = clean(appointmentDate).slice(0, 10)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return 'The appointment date is invalid.'
+  const today = clinicToday()
+  const [year, month, day] = today.split('-').map(Number)
+  const [appointmentYear, appointmentMonth, appointmentDay] = date.split('-').map(Number)
+  const daysUntilAppointment =
+    (Date.UTC(appointmentYear, appointmentMonth - 1, appointmentDay) -
+      Date.UTC(year, month - 1, day)) /
+    86_400_000
+
+  if (daysUntilAppointment === 0) return "Can't cancel on the same day."
+  if (daysUntilAppointment === 1)
+    return "You can’t cancel an appointment one day before its scheduled date."
+  if (daysUntilAppointment < 0) return 'This appointment date has already passed.'
+  return ''
+}
+
 export async function loginAction(input: {
   email: string
   password: string
@@ -240,6 +269,10 @@ export async function mutateAction(input: MutationInput): Promise<ActionResult> 
       })
       if (appointment.status !== 'confirmed')
         return fail('Only confirmed appointments can be cancelled.')
+      if (role === 'patient') {
+        const cancellationError = patientCancellationError(appointment.date)
+        if (cancellationError) return fail(cancellationError)
+      }
       await payload.update({
         collection: 'appointments',
         id: input.id,
