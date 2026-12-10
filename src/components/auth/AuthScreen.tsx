@@ -6,6 +6,7 @@ import { Button, Field, Icon, inputClass, invalidInputClass } from '@/components
 import type { User } from '@/lib/clinic/types'
 import { loginAction, registerAction, type ActionResult } from '@/app/(frontend)/actions'
 import { useRouter } from 'next/navigation'
+import { formatPhilippineMobileNumber } from '@/lib/clinic/contact'
 
 export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
   const router = useRouter()
@@ -154,8 +155,16 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
                 <input
                   className={`${inputClass} ${fieldError('contactNumber') ? invalidInputClass : ''}`}
                   name="contactNumber"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  maxLength={14}
+                  placeholder="+63 9XXXXXXXXX"
                   required
                   aria-invalid={Boolean(fieldError('contactNumber'))}
+                  onChange={(event) => {
+                    event.currentTarget.value = formatPhilippineMobileNumber(event.currentTarget.value)
+                  }}
                 />
               </Field>
             )}

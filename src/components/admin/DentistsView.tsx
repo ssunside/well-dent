@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/DentistPhotos'
 import { idOf, prettyDate, clinicDate } from '@/lib/clinic/format'
 import { dentistIsAvailable } from '@/lib/clinic/availability'
+import { formatPhilippineMobileNumber, isValidPhilippineMobileNumber } from '@/lib/clinic/contact'
 import type { ClinicData, RunAction, Dentist } from '@/lib/clinic/types'
 import { DENTAL_SPECIALIZATIONS } from '@/lib/clinic/specializations'
 import { useRunner, ConfirmDialog } from '@/components/admin/AdminShared'
@@ -73,7 +74,7 @@ export function DentistsView({ data, run }: { data: ClinicData; run: RunAction }
             </div>
             <div className="mt-5 flex-1 space-y-2 break-words text-sm text-[#526481]">
               <p>{dentist.email}</p>
-              <p>{dentist.contactNumber}</p>
+              <p>{formatPhilippineMobileNumber(dentist.contactNumber)}</p>
               <p>
                 Schedule:{' '}
                 {data.schedules.find((s) => idOf(s.dentist) === dentist.id)?.label ??
@@ -162,7 +163,7 @@ function DentistModal({
   const [values, setValues] = useState({
     fullName: dentist?.fullName ?? '',
     email: dentist?.email ?? '',
-    contactNumber: dentist?.contactNumber ?? '',
+    contactNumber: formatPhilippineMobileNumber(dentist?.contactNumber ?? ''),
   })
   const [specialization, setSpecialization] = useState(dentist?.specialization ?? '')
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -186,13 +187,15 @@ function DentistModal({
       return `${key === 'fullName' ? 'Full name' : key === 'email' ? 'Email address' : 'Contact number'} is required.`
     if (key === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
       return 'Enter a valid email address.'
-    if (key === 'contactNumber' && !/^\+?[0-9 ()-]{7,20}$/.test(value))
-      return 'Enter a valid contact number.'
+    if (key === 'contactNumber' && !isValidPhilippineMobileNumber(value))
+      return 'Use the format +63 9XXXXXXXXX.'
     return ''
   }
   const changeValue = (key: keyof typeof values, value: string) => {
-    setValues((current) => ({ ...current, [key]: value }))
-    if (errors[key]) setErrors((current) => ({ ...current, [key]: fieldError(key, value) }))
+    const nextValue =
+      key === 'contactNumber' ? formatPhilippineMobileNumber(value) : value
+    setValues((current) => ({ ...current, [key]: nextValue }))
+    if (errors[key]) setErrors((current) => ({ ...current, [key]: fieldError(key, nextValue) }))
   }
   const toggle = (id: string) => {
     setSelected((items) => {
@@ -293,8 +296,12 @@ function DentistModal({
           <Field label="Contact Number *" error={errors.contactNumber} reserveError>
             <input
               name="contactNumber"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              maxLength={14}
               className={`${inputClass} ${errors.contactNumber ? invalidInputClass : ''}`}
-              placeholder="09XXXXXXXXX"
+              placeholder="+63 9XXXXXXXXX"
               value={values.contactNumber}
               aria-invalid={Boolean(errors.contactNumber)}
               onChange={(event) => changeValue('contactNumber', event.target.value)}
@@ -493,7 +500,7 @@ export function DentistArchiveView({
               </div>
               <div>
                 <dt className="inline font-semibold">Contact: </dt>
-                <dd className="inline">{dentist.contactNumber}</dd>
+                <dd className="inline">{formatPhilippineMobileNumber(dentist.contactNumber)}</dd>
               </div>
               <div>
                 <dt className="inline font-semibold">Archived: </dt>

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Button, Card, Icon, PageTitle, inputClass } from '@/components/ui/ui'
 import { idOf } from '@/lib/clinic/format'
+import { formatPhilippineMobileNumber } from '@/lib/clinic/contact'
 import type { ClinicData, RunAction, User } from '@/lib/clinic/types'
 import { PatientModal } from '@/components/admin/PatientModal'
 
@@ -62,7 +63,7 @@ export function PatientsView({ data, run }: { data: ClinicData; run: RunAction }
                     {p.firstName} {p.lastName}
                   </td>
                   <td className="px-5 py-4">{p.email}</td>
-                  <td className="px-5 py-4">{p.contactNumber}</td>
+                  <td className="px-5 py-4">{formatPhilippineMobileNumber(p.contactNumber)}</td>
                   <td className="px-5 py-4">{new Date(p.createdAt).toLocaleDateString()}</td>
                   <td className="px-5 py-4">
                     {data.appointments.filter((a) => idOf(a.patient) === p.id).length}

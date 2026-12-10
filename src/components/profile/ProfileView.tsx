@@ -13,6 +13,7 @@ import {
 import { Modal } from '@/components/ui/Modal'
 import { DentistAvatar, PhotoField } from '@/components/ui/DentistPhotos'
 import type { RunAction, User } from '@/lib/clinic/types'
+import { formatPhilippineMobileNumber, isValidPhilippineMobileNumber } from '@/lib/clinic/contact'
 
 type Fields = { firstName: string; lastName: string; contactNumber: string }
 const PASSWORD_RULE = 'Use at least 8 characters with uppercase, lowercase, and a number.'
@@ -140,7 +141,7 @@ export function ProfileView({
   const current: Fields = saved ?? {
     firstName: user.firstName,
     lastName: user.lastName,
-    contactNumber: user.contactNumber,
+    contactNumber: formatPhilippineMobileNumber(user.contactNumber),
   }
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState<Fields>(current)
@@ -172,8 +173,8 @@ export function ProfileView({
     if (!draft.firstName.trim()) found.firstName = 'First name is required.'
     if (!draft.lastName.trim()) found.lastName = 'Last name is required.'
     if (!draft.contactNumber.trim()) found.contactNumber = 'Contact number is required.'
-    else if (!/^\+?[\d\s()-]{7,20}$/.test(draft.contactNumber.trim()))
-      found.contactNumber = 'Enter a valid contact number.'
+    else if (!isValidPhilippineMobileNumber(draft.contactNumber))
+      found.contactNumber = 'Use the format +63 9XXXXXXXXX.'
     setErrors(found)
     setFormError('')
     if (Object.keys(found).length) return
@@ -181,7 +182,7 @@ export function ProfileView({
     const next = {
       firstName: draft.firstName.trim(),
       lastName: draft.lastName.trim(),
-      contactNumber: draft.contactNumber.trim(),
+      contactNumber: formatPhilippineMobileNumber(draft.contactNumber),
     }
     const result = await run({ operation: 'update-profile', data: next })
     setBusy(false)
@@ -205,9 +206,18 @@ export function ProfileView({
         value={editing ? draft[name] : current[name]}
         readOnly={!editing}
         aria-invalid={Boolean(errors[name])}
+        type={name === 'contactNumber' ? 'tel' : 'text'}
+        inputMode={name === 'contactNumber' ? 'tel' : undefined}
+        autoComplete={name === 'contactNumber' ? 'tel' : undefined}
+        maxLength={name === 'contactNumber' ? 14 : undefined}
+        placeholder={name === 'contactNumber' ? '+63 9XXXXXXXXX' : undefined}
         onChange={(event) => {
-          setDraft((previous) => ({ ...previous, [name]: event.target.value }))
-          if (event.target.value.trim())
+          const value =
+            name === 'contactNumber'
+              ? formatPhilippineMobileNumber(event.target.value)
+              : event.target.value
+          setDraft((previous) => ({ ...previous, [name]: value }))
+          if (value.trim())
             setErrors((previous) => {
               const { [name]: _removed, ...rest } = previous
               return rest

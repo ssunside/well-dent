@@ -4,6 +4,7 @@ import config from '@payload-config'
 import { getPayload, type Where } from 'payload'
 import { appAuth } from '@/lib/app-auth'
 import { isDentalSpecialization, type DentalSpecialization } from '@/lib/clinic/specializations'
+import { isValidPhilippineMobileNumber, normalizePhilippineMobileNumber } from '@/lib/clinic/contact'
 
 export type ActionResult = {
   ok: boolean
@@ -107,7 +108,7 @@ export async function registerAction(input: {
   const firstName = clean(input.firstName)
   const lastName = clean(input.lastName)
   const email = clean(input.email).toLowerCase()
-  const contactNumber = clean(input.contactNumber)
+  const contactNumber = normalizePhilippineMobileNumber(input.contactNumber)
   const password = String(input.password ?? '')
   const confirmPassword = String(input.confirmPassword ?? '')
   const fieldErrors: Record<string, string> = {}
@@ -119,6 +120,8 @@ export async function registerAction(input: {
     fieldErrors.email = 'Enter a valid email address.'
   }
   if (!contactNumber) fieldErrors.contactNumber = 'Contact number is required.'
+  else if (!isValidPhilippineMobileNumber(contactNumber))
+    fieldErrors.contactNumber = 'Use the format +63 9XXXXXXXXX.'
   if (!password) fieldErrors.password = 'Password is required.'
   else if (
     password.length < 8 ||
@@ -329,13 +332,13 @@ export async function mutateAction(input: MutationInput): Promise<ActionResult> 
     if (input.operation === 'update-profile') {
       const firstName = clean(data.firstName)
       const lastName = clean(data.lastName)
-      const contactNumber = clean(data.contactNumber)
+      const contactNumber = normalizePhilippineMobileNumber(data.contactNumber)
       const errors: Record<string, string> = {}
       if (!firstName) errors.firstName = 'First name is required.'
       if (!lastName) errors.lastName = 'Last name is required.'
       if (!contactNumber) errors.contactNumber = 'Contact number is required.'
-      else if (!/^\+?[\d\s()-]{7,20}$/.test(contactNumber))
-        errors.contactNumber = 'Enter a valid contact number.'
+      else if (!isValidPhilippineMobileNumber(contactNumber))
+        errors.contactNumber = 'Use the format +63 9XXXXXXXXX.'
       if (Object.keys(errors).length) return fail('Please correct the highlighted fields.', errors)
       await payload.update({
         collection: 'users',
@@ -473,10 +476,10 @@ export async function mutateAction(input: MutationInput): Promise<ActionResult> 
       if (!email) errors.email = 'Email address is required.'
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
         errors.email = 'Enter a valid email address.'
-      const contactNumber = clean(data.contactNumber)
+      const contactNumber = normalizePhilippineMobileNumber(data.contactNumber)
       if (!contactNumber) errors.contactNumber = 'Contact number is required.'
-      else if (!/^\+?[0-9 ()-]{7,20}$/.test(contactNumber))
-        errors.contactNumber = 'Enter a valid contact number.'
+      else if (!isValidPhilippineMobileNumber(contactNumber))
+        errors.contactNumber = 'Use the format +63 9XXXXXXXXX.'
       if (!requestedServices.length) errors.services = 'Select at least one service.'
       if (Object.keys(errors).length) return fail('Please correct the highlighted fields.', errors)
       const validSpecialization = specialization as DentalSpecialization
@@ -730,11 +733,13 @@ export async function mutateAction(input: MutationInput): Promise<ActionResult> 
     if (input.operation === 'update-patient' && input.id) {
       const firstName = clean(data.firstName)
       const lastName = clean(data.lastName)
-      const contactNumber = clean(data.contactNumber)
+      const contactNumber = normalizePhilippineMobileNumber(data.contactNumber)
       const errors: Record<string, string> = {}
       if (!firstName) errors.firstName = 'First Name is required.'
       if (!lastName) errors.lastName = 'Last Name is required.'
       if (!contactNumber) errors.contactNumber = 'Contact Number is required.'
+      else if (!isValidPhilippineMobileNumber(contactNumber))
+        errors.contactNumber = 'Use the format +63 9XXXXXXXXX.'
       if (Object.keys(errors).length) return fail('Please correct the highlighted fields.', errors)
       await payload.update({
         collection: 'users',

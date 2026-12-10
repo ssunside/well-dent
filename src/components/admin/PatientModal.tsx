@@ -6,6 +6,7 @@ import { Modal } from '@/components/ui/Modal'
 import { idOf, prettyDate } from '@/lib/clinic/format'
 import type { ClinicData, RunAction, User } from '@/lib/clinic/types'
 import { useRunner, FormError } from '@/components/admin/AdminShared'
+import { formatPhilippineMobileNumber, isValidPhilippineMobileNumber } from '@/lib/clinic/contact'
 
 export function PatientModal({
   patient,
@@ -23,7 +24,7 @@ export function PatientModal({
   const [values, setValues] = useState({
     firstName: patient.firstName,
     lastName: patient.lastName,
-    contactNumber: patient.contactNumber,
+    contactNumber: formatPhilippineMobileNumber(patient.contactNumber),
   })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const saver = useRunner(run)
@@ -42,11 +43,13 @@ export function PatientModal({
   }
   const submit = async (event: FormEvent) => {
     event.preventDefault()
-    const found = Object.fromEntries(
-      (Object.keys(messages) as (keyof typeof messages)[])
-        .filter((key) => !values[key].trim())
-        .map((key) => [key, messages[key]]),
-    )
+    const found: Record<string, string> = {}
+    ;(Object.keys(messages) as (keyof typeof messages)[]).forEach((key) => {
+      if (!values[key].trim()) found[key] = messages[key]
+    })
+    if (values.contactNumber.trim() && !isValidPhilippineMobileNumber(values.contactNumber)) {
+      found.contactNumber = 'Use the format +63 9XXXXXXXXX.'
+    }
     setErrors(found)
     if (Object.keys(found).length) {
       requestAnimationFrame(() =>
@@ -62,10 +65,22 @@ export function PatientModal({
     <Field label={label} error={errors[key]} reserveError>
       <input
         name={key}
+        type={key === 'contactNumber' ? 'tel' : 'text'}
+        inputMode={key === 'contactNumber' ? 'tel' : undefined}
+        autoComplete={key === 'contactNumber' ? 'tel' : undefined}
+        maxLength={key === 'contactNumber' ? 14 : undefined}
+        placeholder={key === 'contactNumber' ? '+63 9XXXXXXXXX' : undefined}
         className={`${inputClass} ${errors[key] ? invalidInputClass : ''}`}
         value={values[key]}
         aria-invalid={Boolean(errors[key])}
-        onChange={(event) => change(key, event.target.value)}
+        onChange={(event) =>
+          change(
+            key,
+            key === 'contactNumber'
+              ? formatPhilippineMobileNumber(event.target.value)
+              : event.target.value,
+          )
+        }
       />
     </Field>
   )
