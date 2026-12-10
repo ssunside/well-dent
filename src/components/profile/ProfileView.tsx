@@ -220,7 +220,18 @@ export function ProfileView({
       contactNumber: formatPhilippineMobileNumber(draft.contactNumber),
     }
 
-    const result = await run({ operation: 'update-profile', data: next })
+    const result = await run({
+      operation: 'update-profile',
+      data: {
+        ...next,
+        ...(admin
+          ? {
+              photoChanged: draftPhoto !== photo,
+              photo: draftPhoto ?? '',
+            }
+          : {}),
+      },
+    })
     setBusy(false)
 
     if (!result.ok) {

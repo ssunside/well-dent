@@ -1,6 +1,6 @@
 'use client'
 
-import { useOptimistic, useState, useTransition, type ReactNode } from 'react'
+import { useEffect, useOptimistic, useState, useTransition, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button, Icon } from '@/components/ui/ui'
 import { Modal } from '@/components/ui/Modal'
@@ -39,7 +39,16 @@ export default function WellDentApp({
   const [selectedNotification, setSelectedNotification] = useState<Notification | null>(null)
   const [clearRead, setClearRead] = useState(false)
   const [activityAppointment, setActivityAppointment] = useState<Appointment | null>(null)
-  const [profilePhoto, setProfilePhoto] = useState<string | null>(null)
+  const [profilePhoto, setProfilePhoto] = useState<string | null>(() => {
+    const image = initialUser?.profileImage
+    return image && typeof image === 'object' && image.url ? image.url : null
+  })
+
+  useEffect(() => {
+    const image = initialUser?.profileImage
+    setProfilePhoto(image && typeof image === 'object' && image.url ? image.url : null)
+  }, [initialUser?.profileImage])
+
   const ownNotifications = (initialData?.notifications ?? []).filter(
     (item) => idOf(item.recipient) === String(initialUser?.id ?? ''),
   )

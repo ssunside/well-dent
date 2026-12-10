@@ -1,3 +1,4 @@
+
 'use server'
 
 import config from '@payload-config'
@@ -218,8 +219,7 @@ export async function mutateAction(input: MutationInput): Promise<ActionResult> 
           service: toRelationId(service),
           date,
           time,
-
-                    status: 'confirmed',
+          status: 'confirmed',
           priceSnapshot: 0,
           durationSnapshot: 30,
         },
@@ -440,8 +440,7 @@ export async function mutateAction(input: MutationInput): Promise<ActionResult> 
             overrideAccess: false,
             user,
             data: serviceData,
-
-                      })
+          })
         }
       }
       return success('Dental service saved.')
@@ -576,7 +575,11 @@ export async function mutateAction(input: MutationInput): Promise<ActionResult> 
         contactNumber,
         specialization: validSpecialization,
         services: requestedServices.map(toRelationId),
-        ...(profileImage ? { profileImage: toRelationId(profileImage) } : {}),
+        ...(data.photoChanged === true
+          ? {
+              profileImage: profileImage ? toRelationId(profileImage) : null,
+            }
+          : {}),
       }
       if (input.id) {
         await payload.update({
@@ -661,7 +664,7 @@ export async function mutateAction(input: MutationInput): Promise<ActionResult> 
         return hour * 60 + minute
       }
 
-            const errors: Record<string, string> = {}
+      const errors: Record<string, string> = {}
       if (!label) errors.label = 'Schedule label is required.'
       if (!dentistId) errors.dentist = 'Choose a dentist.'
       if (

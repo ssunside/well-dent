@@ -1,3 +1,4 @@
+
 'use client'
 
 import Image from 'next/image'
@@ -194,7 +195,7 @@ export function PhotoField({
       </div>
       <p className="mt-2 text-sm text-[#526481]">
         JPG, JPEG, PNG, or WEBP up to 5 MB.{' '}
-        {sessionOnly ? 'Preview only; resets on reload.' : 'Stored in this browser only.'}
+        {sessionOnly ? 'Saved to your profile.' : 'Stored in this browser only.'}
       </p>
       {error && (
         <p role="alert" className="mt-1 text-sm font-medium text-[#b93643]">

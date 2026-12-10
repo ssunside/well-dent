@@ -1,3 +1,4 @@
+
 import config from '@payload-config'
 import { getPayload } from 'payload'
 import { appAuth } from '@/lib/app-auth'
@@ -10,12 +11,24 @@ export default async function HomePage() {
   if (!user) return <WellDentApp initialUser={null} initialData={null} />
 
   const payload = await getPayload({ config })
+
+  // Load the authenticated user's profile image as a populated Media relation.
+  const userWithProfileImage = await payload.findByID({
+    collection: 'users',
+    id: user.id,
+    depth: 1,
+    overrideAccess: false,
+    user,
+  })
+
   const role = (user as { role?: string }).role
   const isAdmin = role === 'admin'
+
   if (!isAdmin) {
     const tomorrow = new Date()
     tomorrow.setDate(tomorrow.getDate() + 1)
     const tomorrowKey = tomorrow.toISOString().slice(0, 10)
+
     const reminders = await payload.find({
       collection: 'appointments',
       overrideAccess: false,
@@ -30,9 +43,13 @@ export default async function HomePage() {
       },
       limit: 100,
     })
+
     for (const appointment of reminders.docs) {
       const dentist =
-        typeof appointment.dentist === 'object' ? appointment.dentist.fullName : 'your dentist'
+        typeof appointment.dentist === 'object'
+          ? appointment.dentist.fullName
+          : 'your dentist'
+
       try {
         await payload.create({
           collection: 'notifications',
@@ -71,13 +88,17 @@ export default async function HomePage() {
       limit: 100,
       sort: 'name',
     }),
+
+    // Populate each dentist's profileImage Media relation.
     payload.find({
       collection: 'dentists',
       overrideAccess: false,
       user,
       limit: 100,
       sort: 'fullName',
+      depth: 1,
     }),
+
     payload.find({
       collection: 'dentist-schedules',
       overrideAccess: false,
@@ -85,6 +106,7 @@ export default async function HomePage() {
       limit: 100,
       depth: 1,
     }),
+
     payload.find({
       collection: 'appointments',
       overrideAccess: false,
@@ -93,6 +115,7 @@ export default async function HomePage() {
       depth: 2,
       sort: '-date',
     }),
+
     payload.find({
       collection: 'reviews',
       overrideAccess: false,
@@ -101,6 +124,7 @@ export default async function HomePage() {
       depth: 2,
       sort: '-createdAt',
     }),
+
     payload.find({
       collection: 'notifications',
       overrideAccess: false,
@@ -109,6 +133,7 @@ export default async function HomePage() {
       depth: 1,
       sort: '-createdAt',
     }),
+
     isAdmin
       ? payload.find({
           collection: 'users',
@@ -119,6 +144,7 @@ export default async function HomePage() {
           sort: '-createdAt',
         })
       : Promise.resolve({ docs: [] }),
+
     isAdmin
       ? payload.find({
           collection: 'activities',
@@ -132,7 +158,7 @@ export default async function HomePage() {
 
   return (
     <WellDentApp
-      initialUser={JSON.parse(JSON.stringify(user))}
+      initialUser={JSON.parse(JSON.stringify(userWithProfileImage))}
       initialData={JSON.parse(
         JSON.stringify({
           services: services.docs,

@@ -306,6 +306,7 @@ export interface User {
   firstName: string;
   lastName: string;
   contactNumber: string;
+  profileImage?: (number | null) | Media;
   status: 'active' | 'inactive';
   createdBy?:
     | ({
@@ -1002,6 +1003,7 @@ export interface UsersSelect<T extends boolean = true> {
   firstName?: T;
   lastName?: T;
   contactNumber?: T;
+  profileImage?: T;
   status?: T;
   createdBy?: T;
   updatedBy?: T;

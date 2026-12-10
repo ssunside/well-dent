@@ -1,9 +1,10 @@
+
 'use client'
 
 import { useEffect, useState } from 'react'
 import { Button, Card, Field, Icon, PageTitle, inputClass } from '@/components/ui/ui'
 import { BookingCalendar } from '@/components/ui/BookingCalendar'
-import { DentistAvatar, useDentistPhotos } from '@/components/ui/DentistPhotos'
+import { DentistAvatar } from '@/components/ui/DentistPhotos'
 import { idOf, money, prettyDate, prettyTime, clinicDate } from '@/lib/clinic/format'
 import {
   WEEKEND_MESSAGE,
@@ -17,7 +18,6 @@ import {
 import type { ClinicData, RunAction, User } from '@/lib/clinic/types'
 
 export function Booking({ data, user, run }: { data: ClinicData; user: User; run: RunAction }) {
-  const photos = useDentistPhotos()
   const activeServices = data.services.filter((service) => service.active && !service.archived)
   const [step, setStep] = useState(1)
   const [serviceId, setServiceId] = useState('')
@@ -29,18 +29,21 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
   const [bookingError, setBookingError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [rejected, setRejected] = useState<Record<string, boolean>>({})
+
   useEffect(() => {
     const timer = window.setInterval(() => setClock(Date.now()), 1000)
     return () => window.clearInterval(timer)
   }, [])
 
   const selectedService = activeServices.find((service) => idOf(service) === serviceId)
+
   const availableDentists = data.dentists.filter(
     (dentist) =>
       dentistIsAvailable(data, dentist.id) &&
       (dentist.services ?? []).some((service) => idOf(service) === serviceId) &&
       activeSchedules(data, dentist.id).length > 0,
   )
+
   const selectedDentist = availableDentists.find((dentist) => idOf(dentist) === dentistId)
 
   const slotsInfo = (day: string, now = clock) =>
@@ -57,14 +60,18 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
         ? { ...item, state: 'booked' as const }
         : item,
     )
+
   const slotsFor = (day: string, now = clock) =>
     slotsInfo(day, now)
       .filter((item) => item.state === 'available')
       .map((item) => item.slot)
+
   const allSlots = slotsInfo(date)
   const openSlots = allSlots.filter((item) => item.state === 'available').map((item) => item.slot)
+
   const canNext =
     step === 1 ? !!selectedService : step === 2 ? !!selectedDentist : openSlots.includes(time)
+
   const changeStep = (nextStep: number) => {
     setBookingError('')
     setStep(nextStep)
@@ -80,11 +87,13 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
       undefined,
       user.id,
     )
+
     if (conflict) {
       setBookingError(conflict)
       setStep(3)
       return
     }
+
     if (!slotsFor(date, Date.now()).includes(time)) {
       setBookingError(
         isWeekend(date)
@@ -94,15 +103,20 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
       setStep(3)
       return
     }
+
     setSubmitting(true)
+
     const result = await run({
       operation: 'book',
       data: { service: serviceId, dentist: dentistId, date, time },
     })
+
     setSubmitting(false)
+
     if (!result.ok) {
       if (/reserved|slot|unavailable|working hours|passed/i.test(result.message))
         setRejected((previous) => ({ ...previous, [`${dentistId}:${date}:${time}`]: true }))
+
       setBookingError(`${result.message} Please select another available schedule.`)
       setTime('')
       setStep(3)
@@ -120,6 +134,7 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
         title="Book an Appointment"
         description="Choose an available service, dentist, date, and time. Valid bookings are confirmed automatically."
       />
+
       <ol className="mb-7 flex flex-wrap items-center gap-3">
         {['Service', 'Dentist', 'Date & Time', 'Summary'].map((label, index) => (
           <li
@@ -136,10 +151,12 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
           </li>
         ))}
       </ol>
+
       <Card className="p-5 sm:p-6">
         {step === 1 && (
           <div>
             <h2 className="text-xl font-bold text-[#172B52]">Select Dental Service</h2>
+
             <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {activeServices.map((service) => (
                 <button
@@ -158,6 +175,7 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
                   <Icon name="tooth" className="size-9 text-[#315C9B]" />
                   <strong className="mt-4 block">{service.name}</strong>
                   <p className="mt-2 text-sm leading-5 text-[#526481]">{service.description}</p>
+
                   <div className="mt-4 flex flex-wrap justify-between gap-2 text-sm font-semibold">
                     <span>{money(service.price)}</span>
                     <span>{service.durationMinutes} min</span>
@@ -165,6 +183,7 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
                 </button>
               ))}
             </div>
+
             {!activeServices.length && (
               <p className="mt-4 text-sm text-[#526481]">
                 No services are available for booking right now.
@@ -172,9 +191,11 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
             )}
           </div>
         )}
+
         {step === 2 && (
           <div>
             <h2 className="text-xl font-bold text-[#172B52]">Select Dentist</h2>
+
             <div className="mt-5 grid gap-4 md:grid-cols-2">
               {availableDentists.map((dentist) => (
                 <button
@@ -192,11 +213,13 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
                   <DentistAvatar
                     name={dentist.fullName}
                     photo={
-                      photos[dentist.id] ??
-                      (typeof dentist.profileImage === 'object' ? dentist.profileImage?.url : null)
+                      typeof dentist.profileImage === 'object'
+                        ? dentist.profileImage?.url ?? null
+                        : null
                     }
                     className="size-14 text-lg"
                   />
+
                   <span>
                     <strong className="block text-[#172B52]">{dentist.fullName}</strong>
                     <span className="text-sm text-[#526481]">{dentist.specialization}</span>
@@ -207,6 +230,7 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
                 </button>
               ))}
             </div>
+
             {availableDentists.length === 0 && (
               <p className="mt-6 rounded-xl bg-[#fff0f1] p-4 text-[#a5283b]">
                 No available dentist is assigned to this service.
@@ -214,13 +238,16 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
             )}
           </div>
         )}
+
         {step === 3 && (
           <div>
             <h2 className="text-xl font-bold">Select Date &amp; Time</h2>
+
             <p className="mt-2 text-sm text-[#526481]">
               Times are in Philippine time. Booked and unavailable times stay visible but cannot be
               selected.
             </p>
+
             <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
               <BookingCalendar
                 month={month}
@@ -233,6 +260,7 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
                 }}
                 slotsFor={slotsFor}
               />
+
               <div className="max-w-sm">
                 <Field label={date ? `Appointment Time · ${prettyDate(date)}` : 'Appointment Time'}>
                   <select
@@ -251,6 +279,7 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
                           ? 'No times for this date'
                           : 'Select a date first'}
                     </option>
+
                     {allSlots.map(({ slot, state }) => (
                       <option key={slot} value={slot} disabled={state !== 'available'}>
                         {prettyTime(slot)}
@@ -259,6 +288,7 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
                     ))}
                   </select>
                 </Field>
+
                 {date && (
                   <p className="mt-2 text-sm text-[#526481]">
                     {openSlots.length
@@ -270,9 +300,11 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
             </div>
           </div>
         )}
+
         {step === 4 && (
           <div>
             <h2 className="text-xl font-bold">Appointment Summary</h2>
+
             <div className="mt-5 grid gap-4 rounded-2xl bg-[#f7f9fe] p-5 md:grid-cols-2">
               {[
                 ['Selected Service', selectedService?.name],
@@ -288,9 +320,11 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
                 </div>
               ))}
             </div>
+
             <p className="mt-5 rounded-xl bg-[#e9f7f1] p-4 text-sm text-[#246d52]">
               Please review your appointment summary before you confirm the Appointment
             </p>
+
             {!canNext && (
               <p role="alert" className="mt-3 text-sm text-[#a5283b]">
                 This time is no longer available. Go back and pick another time.
@@ -298,16 +332,19 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
             )}
           </div>
         )}
+
         {step === 3 && bookingError && (
           <p role="alert" className="mt-4 rounded-xl bg-[#fff0f1] p-3 text-sm text-[#a5283b]">
             {bookingError}
           </p>
         )}
+
         {step > 1 && (
           <div className="mt-7 flex flex-wrap justify-between gap-3">
             <Button variant="secondary" disabled={submitting} onClick={() => changeStep(step - 1)}>
               Back
             </Button>
+
             {step === 3 ? (
               <Button disabled={!canNext} onClick={() => changeStep(4)}>
                 Continue

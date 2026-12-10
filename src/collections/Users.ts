@@ -1,3 +1,4 @@
+
 import type { CollectionConfig } from 'payload'
 import { appAdminOnly, ownUserOrAdmin } from '@/access/appAccess'
 
@@ -19,12 +20,14 @@ export const Users: CollectionConfig = {
     afterChange: [
       async ({ doc, operation, req }) => {
         if (operation !== 'create' || doc.role !== 'patient') return
+
         const admins = await req.payload.find({
           collection: 'users',
           overrideAccess: true,
           where: { role: { equals: 'admin' } },
           limit: 100,
         })
+
         for (const admin of admins.docs) {
           try {
             await req.payload.create({
@@ -45,6 +48,7 @@ export const Users: CollectionConfig = {
             // Unique event keys keep registration notifications idempotent.
           }
         }
+
         await req.payload.create({
           collection: 'activities',
           overrideAccess: true,
@@ -77,6 +81,11 @@ export const Users: CollectionConfig = {
     { name: 'firstName', type: 'text', required: true },
     { name: 'lastName', type: 'text', required: true },
     { name: 'contactNumber', type: 'text', required: true },
+    {
+      name: 'profileImage',
+      type: 'upload',
+      relationTo: 'media',
+    },
     {
       name: 'status',
       type: 'select',
