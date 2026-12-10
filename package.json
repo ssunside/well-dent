@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@payloadcms/db-postgres": "4.0.0-beta.12",
+    "@payloadcms/email-nodemailer": "4.0.0-beta.12",
     "@payloadcms/figma": "1.0.0-beta.6",
     "@payloadcms/next": "4.0.0-beta.12",
     "@payloadcms/plugin-cloud-storage": "4.0.0-beta.12",

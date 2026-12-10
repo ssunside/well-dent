@@ -853,3 +853,75 @@ export async function mutateAction(input: MutationInput): Promise<ActionResult> 
     return fail(error instanceof Error ? error.message : 'The request could not be completed.')
   }
 }
+
+
+// Sends a password-reset email only for patient accounts. The response is deliberately
+// identical for unknown/admin emails to avoid revealing which addresses are registered.
+export async function forgotPasswordAction(input: { email: string }): Promise<ActionResult> {
+  const email = clean(input.email).toLowerCase()
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return fail('Enter a valid email address.', { email: 'Enter a valid email address.' })
+  }
+
+  try {
+    const payload = await getPayload({ config })
+    const matchingUsers = await payload.find({
+      collection: 'users',
+      overrideAccess: true,
+      limit: 1,
+      depth: 0,
+      where: { email: { equals: email } },
+    })
+    const patient = matchingUsers.docs[0] as
+      | ({ id: string | number; role?: string; status?: string } & Record<string, unknown>)
+      | undefined
+
+    if (patient?.role === 'patient' && patient.status !== 'inactive') {
+      await payload.forgotPassword({
+        collection: 'users',
+        overrideAccess: true,
+        data: { email },
+      })
+    }
+  } catch (error) {
+    // Keep the public response generic; server logs retain the underlying delivery error.
+    console.error('WellDent forgot-password request failed:', error)
+  }
+
+  return success(
+    'If a patient account exists for that email address, a password reset link has been sent. Please check your inbox and spam folder.',
+  )
+}
+
+export async function resetPatientPasswordAction(input: {
+  token: string
+  password: string
+  confirmPassword: string
+}): Promise<ActionResult> {
+  const token = clean(input.token)
+  const password = String(input.password ?? '')
+  const confirmPassword = String(input.confirmPassword ?? '')
+  const errors: Record<string, string> = {}
+
+  if (!token) errors.password = 'The reset link is missing or invalid. Request a new link.'
+  if (!password) errors.password = 'Enter your new password.'
+  else if (weakPassword(password)) errors.password = PASSWORD_RULE
+  if (!confirmPassword) errors.confirmPassword = 'Confirm your new password.'
+  else if (confirmPassword !== password)
+    errors.confirmPassword = 'Passwords do not match.'
+
+  if (Object.keys(errors).length) return fail('Please correct the highlighted fields.', errors)
+
+  try {
+    const payload = await getPayload({ config })
+    await payload.resetPassword({
+      collection: 'users',
+      overrideAccess: true,
+      data: { token, password },
+    })
+    return success('Your password has been reset successfully. You can now sign in with your new password.')
+  } catch (error) {
+    console.error('WellDent password reset failed:', error)
+    return fail('This reset link is invalid, expired, or already used. Please request a new password reset link.')
+  }
+}

@@ -4,7 +4,46 @@ import { appAdminOnly, ownUserOrAdmin } from '@/access/appAccess'
 
 export const Users: CollectionConfig = {
   slug: 'users',
-  auth: true,
+  auth: {
+    forgotPassword: {
+      expiration: 60 * 60 * 1000,
+      generateEmailSubject: () => 'Reset your WellDent password',
+      generateEmailHTML: ({ token, user }) => {
+        const siteURL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+        const resetURL = `${siteURL}/reset-password?token=${encodeURIComponent(token)}`
+        const safeEmail = String(user.email || '').replace(/[&<>"']/g, (character) => {
+          const entities: Record<string, string> = {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;',
+          }
+          return entities[character]
+        })
+
+        return `
+          <!doctype html>
+          <html lang="en">
+            <body style="margin:0;padding:32px;background:#f5f7fd;font-family:Arial,sans-serif;color:#172b52;">
+              <div style="max-width:560px;margin:0 auto;padding:32px;background:#ffffff;border-radius:16px;">
+                <h1 style="margin-top:0;color:#20365f;">WellDent Dental Care</h1>
+                <h2>Password reset request</h2>
+                <p>Hello ${safeEmail},</p>
+                <p>We received a request to reset the password for your WellDent patient account.</p>
+                <p style="margin:28px 0;">
+                  <a href="${resetURL}" style="display:inline-block;padding:14px 22px;background:#20365f;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;">Reset Password</a>
+                </p>
+                <p>This link expires in 1 hour and can only be used once.</p>
+                <p>If you did not request a password reset, you can ignore this email. Your password will remain unchanged.</p>
+                <p style="font-size:12px;color:#657594;word-break:break-all;">If the button does not work, copy this link into your browser:<br>${resetURL}</p>
+              </div>
+            </body>
+          </html>
+        `
+      },
+    },
+  },
   admin: {
     group: 'WellDent',
     useAsTitle: 'email',

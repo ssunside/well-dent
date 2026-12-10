@@ -5,14 +5,14 @@ import Link from 'next/link'
 import { useState, useTransition, type FormEvent } from 'react'
 import { Button, Field, Icon, inputClass, invalidInputClass } from '@/components/ui/ui'
 import type { User } from '@/lib/clinic/types'
-import { loginAction, registerAction, type ActionResult } from '@/app/(frontend)/actions'
+import { forgotPasswordAction, loginAction, registerAction, type ActionResult } from '@/app/(frontend)/actions'
 import { useRouter } from 'next/navigation'
 import { formatPhilippineMobileNumber } from '@/lib/clinic/contact'
 import { personNameError } from '@/lib/clinic/name'
 
 export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
   const router = useRouter()
-  const [mode, setMode] = useState<'login' | 'register'>('login')
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login')
   const [showPassword, setShowPassword] = useState(false)
   const [pending, startTransition] = useTransition()
   const [result, setResult] = useState<ActionResult | null>(null)
@@ -25,7 +25,9 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
 
     startTransition(async () => {
       const response =
-        mode === 'login'
+        mode === 'forgot'
+          ? await forgotPasswordAction({ email: String(values.email) })
+          : mode === 'login'
           ? await loginAction({
               email: String(values.email),
               password: String(values.password),
@@ -49,6 +51,11 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
         form.reset()
         setShowPassword(false)
         setMode('login')
+        return
+      }
+
+      if (mode === 'forgot') {
+        form.reset()
         return
       }
 
@@ -119,7 +126,9 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
           <h2
             className={`${mode === 'register' ? 'mt-2' : ''} text-4xl font-bold tracking-tight text-[#172B52]`}
           >
-            {mode === 'register'
+            {mode === 'forgot'
+              ? 'Reset your password'
+              : mode === 'register'
               ? 'Create a patient account'
               : portal === 'admin'
                 ? 'ADMIN LOG IN'
@@ -127,7 +136,9 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
           </h2>
 
           <p className="mt-3 text-[#657594]">
-            {mode === 'register'
+            {mode === 'forgot'
+              ? 'Enter the email address linked to your patient account. We will send you a password reset link.'
+              : mode === 'register'
               ? 'Your appointment journey starts here.'
               : portal === 'admin'
                 ? 'Securely manage appointments, patients, dentists, schedules, and clinic reports.'
@@ -211,6 +222,7 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
               </Field>
             )}
 
+            {mode !== 'forgot' && (
             <Field label="Password" error={fieldError('password')}>
               <div className="relative">
                 <input
@@ -237,6 +249,7 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
                 </span>
               )}
             </Field>
+            )}
 
             {mode === 'register' && (
               <Field label="Confirm Password" error={fieldError('confirmPassword')}>
@@ -259,19 +272,15 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
                   Remember me
                 </label>
 
-                <button
-                  type="button"
-                  onClick={() =>
-                    setResult({
-                      ok: false,
-                      message:
-                        'Please contact WellDent Dental Care to securely reset your password.',
-                    })
-                  }
-                  className="font-semibold text-[#315C9B]"
-                >
-                  Forgot Password?
-                </button>
+                {portal === 'patient' && (
+                  <button
+                    type="button"
+                    onClick={() => setMode('forgot')}
+                    className="font-semibold text-[#315C9B]"
+                  >
+                    Forgot Password?
+                  </button>
+                )}
               </div>
             )}
 
@@ -287,7 +296,9 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
             <Button type="submit" disabled={pending} className="mt-1 w-full py-3">
               {pending
                 ? 'Please wait…'
-                : mode === 'login'
+                : mode === 'forgot'
+                  ? 'Send Reset Link'
+                  : mode === 'login'
                   ? portal === 'admin'
                     ? 'Login as Administrator'
                     : 'Login as Patient'
@@ -297,15 +308,16 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
 
           {portal === 'patient' && (
             <p className="mt-7 text-center text-sm text-[#657594]">
-              {mode === 'login' ? 'New to WellDent?' : 'Already have an account?'}{' '}
+              {mode === 'login' ? 'New to WellDent?' : mode === 'register' ? 'Already have an account?' : 'Remembered your password?'}{' '}
               <button
+                type="button"
                 onClick={() => {
                   setMode(mode === 'login' ? 'register' : 'login')
                   setResult(null)
                 }}
                 className="font-bold text-[#315C9B]"
               >
-                {mode === 'login' ? 'Create an account' : 'Sign in'}
+                {mode === 'login' ? 'Create an account' : 'Back to sign in'}
               </button>
             </p>
           )}

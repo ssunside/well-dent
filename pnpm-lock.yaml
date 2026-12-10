@@ -14,6 +14,9 @@ importers:
       '@payloadcms/db-postgres':
         specifier: 4.0.0-beta.12
         version: 4.0.0-beta.12(@cloudflare/workers-types@5.20261120.1)(payload@4.0.0-beta.12(graphql@16.15.0)(typescript@6.0.3))
+      '@payloadcms/email-nodemailer':
+        specifier: 4.0.0-beta.12
+        version: 4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.15.0)(typescript@6.0.3))
       '@payloadcms/figma':
         specifier: 1.0.0-beta.6
         version: 1.0.0-beta.6(@payloadcms/plugin-cloud-storage@4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.15.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@payloadcms/richtext-lexical@4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.15.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)(yjs@13.6.33))(@payloadcms/translations@4.0.0-beta.12)(@payloadcms/ui@4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.15.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(bare-buffer@3.7.3)(payload@4.0.0-beta.12(graphql@16.15.0)(typescript@6.0.3))(react@19.3.1)
@@ -1321,6 +1324,12 @@ packages:
 
   '@payloadcms/drizzle@4.0.0-beta.12':
     resolution: {integrity: sha512-43ks8lHB185jDphHEMFeOl/QPPzQFANHwhqhYVuU5uJbN7MgQa9plypgddIvPKEN6D5mtTy9XrpVSP7Ao2FVww==}
+    peerDependencies:
+      payload: 4.0.0-beta.12
+
+  '@payloadcms/email-nodemailer@4.0.0-beta.12':
+    resolution: {integrity: sha512-QK0CvFp1DBlogjsqL7eFmjWmvVlnW+hF9hMpCrjB/7imYLQE7tHRMbI7OiTQh4S3P3OPl1Ccl6FnBx6nmhq4mA==}
+    engines: {node: ^24.22.3 || >=26.13.1}
     peerDependencies:
       payload: 4.0.0-beta.12
 
@@ -2706,6 +2715,10 @@ packages:
         optional: true
       sass:
         optional: true
+
+  nodemailer@10.6.6:
+    resolution: {integrity: sha512-ExGtgSByaI7csV6iLLlyFGMRo8c9xvVR+p8zvnguI4/ndjIHpAiSlA3mK7G6GGzl6IkCUvdt2ibUnf4SBDOHoA==}
+    engines: {node: '>=20.0.0'}
 
   normalize-path@3.0.0:
     resolution: {integrity: sha512-6eZs5Ls3WtCisHWp9S2GUy8dqkpGi4BVSz3GaqiE6ezub0512ESztXUwUB6C6IKbQkY2Pnb/mD4WYojCRwcwLA==}
@@ -4448,6 +4461,11 @@ snapshots:
       - sql.js
       - sqlite3
 
+  '@payloadcms/email-nodemailer@4.0.0-beta.12(payload@4.0.0-beta.12(graphql@16.15.0)(typescript@6.0.3))':
+    dependencies:
+      nodemailer: 10.6.6
+      payload: 4.0.0-beta.12(graphql@16.15.0)(typescript@6.0.3)
+
   '@payloadcms/figma@1.0.0-beta.6(@payloadcms/plugin-cloud-storage@4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.15.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@payloadcms/richtext-lexical@4.0.0-beta.12(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.15.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)(yjs@13.6.33))(@payloadcms/translations@4.0.0-beta.12)(@payloadcms/ui@4.0.0-beta.12(@types/react@19.3.0)(monaco-editor@0.55.1)(payload@4.0.0-beta.12(graphql@16.15.0)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(bare-buffer@3.7.3)(payload@4.0.0-beta.12(graphql@16.15.0)(typescript@6.0.3))(react@19.3.1)':
     dependencies:
       '@clack/prompts': 0.11.0
@@ -5957,6 +5975,8 @@ snapshots:
       - '@babel/core'
       - '@types/node'
       - babel-plugin-macros
+
+  nodemailer@10.6.6: {}
 
   normalize-path@3.0.0: {}
 
