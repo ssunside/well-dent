@@ -137,7 +137,7 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
 }
 
 export const inputClass =
-  'h-11 w-full rounded-xl border border-[#d6deed] bg-white px-3 text-sm outline-none transition focus:border-[#315C9B] focus:ring-3 focus:ring-[#315C9B]/10 disabled:bg-[#f3f5f9] disabled:text-[#526481] read-only:bg-[#f3f5f9]'
+  'h-11 w-full rounded-lg border border-[#d6deed] bg-white px-3 text-sm placeholder:text-[#657594] outline-none transition focus:border-[#315C9B] focus:ring-3 focus:ring-[#315C9B]/10 disabled:bg-[#f3f5f9] disabled:text-[#526481] read-only:bg-[#f3f5f9]'
 export const invalidInputClass = 'border-[#d94a55] focus:border-[#d94a55] focus:ring-[#d94a55]/10'
 
 export function Field({
@@ -154,7 +154,7 @@ export function Field({
   style?: CSSProperties
 }) {
   return (
-    <label className="grid gap-2 text-sm font-medium text-[#34496d]" style={style}>
+    <label className="grid min-w-0 gap-2 text-sm font-semibold text-[#34496d]" style={style}>
       <span>{label}</span>
       {children}
       {reserveError ? (
@@ -185,10 +185,10 @@ export function PageTitle({
   action?: ReactNode
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-7 flex flex-wrap items-center justify-between gap-4 border-b border-[#dfe5f2] pb-5">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-[#172B52] md:text-4xl">{title}</h1>
-        <p className="mt-2 text-[#657594]">{description}</p>
+        <h1 className="text-2xl font-bold tracking-tight text-[#172B52] md:text-3xl">{title}</h1>
+        <p className="mt-1.5 text-sm text-[#657594]">{description}</p>
       </div>
       {action}
     </div>
@@ -224,14 +224,14 @@ export function StatCard({
   detail: string
 }) {
   return (
-    <Card className="flex items-center gap-4 p-5">
+    <Card className="flex h-full flex-col items-start gap-4 border-t-4 border-t-[#5479bd] p-6">
       <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#EAF0FF] text-[#20365F]">
         <Icon name={icon} className="size-7" />
       </span>
       <div>
         <p className="text-sm text-[#657594]">{label}</p>
-        <p className="mt-1 text-2xl font-bold text-[#172B52]">{value}</p>
-        <p className="mt-1 text-xs text-[#23845D]">{detail}</p>
+        <p className="mt-2 text-4xl font-bold text-[#172B52]">{value}</p>
+        <p className="mt-3 text-xs text-[#526481]">{detail}</p>
       </div>
     </Card>
   )

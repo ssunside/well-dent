@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, Card, Icon, PageTitle, Status, StatCard } from '@/components/ui/ui'
+import { Button, Card, Icon, Status, StatCard } from '@/components/ui/ui'
 import {
   itemOf,
   prettyDate,
@@ -54,11 +54,13 @@ export function AdminDashboard({
   })
   return (
     <>
-      <PageTitle
-        title="Admin Dashboard"
-        description="Welcome back, Admin! Here’s your clinic overview."
-      />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <section className="relative mb-7 overflow-hidden rounded-3xl bg-gradient-to-br from-[#172B52] to-[#315C9B] p-6 text-white sm:p-9">
+        <div className="relative z-10 flex flex-wrap items-end justify-between gap-5">
+          <div><p className="mb-3 text-xs font-semibold uppercase tracking-[.2em] text-blue-200">Clinic workspace / Overview</p><h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Admin Dashboard</h1><p className="mt-2 text-blue-100">Welcome back, Admin. Here is your clinic overview.</p><p className="mt-5 text-sm text-blue-100">{prettyDate(clinicDate())} · {todayCount} confirmed appointments today</p></div>
+          <button type="button" onClick={() => navigate('manage-appointments')} className="flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-[#20365F] hover:bg-blue-50"><Icon name="calendar" /> Manage appointments</button>
+        </div><Icon name="tooth" className="pointer-events-none absolute -right-8 -top-12 size-64 text-white/10" />
+      </section>
+      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard
           icon="calendar"
           label="Total Appointments"
@@ -83,7 +85,7 @@ export function AdminDashboard({
       <div className="mt-6 grid items-stretch gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(320px,1fr)]">
         <AppointmentTrendsChart trends={trends} paginated className="h-full p-5 sm:p-6" />
         <Card className="h-full p-6">
-          <h2 className="flex items-center gap-2 text-xl font-bold">
+          <h2 className="flex items-center gap-2 text-lg font-semibold">
             <Icon name="clock" />
             Recent Activities
           </h2>
@@ -108,12 +110,12 @@ export function AdminDashboard({
                     key={activity.id}
                     type="button"
                     onClick={() => onActivity(appointment)}
-                    className="block min-h-11 w-full border-l-2 border-[#dbe4f5] pl-5 text-left hover:bg-[#f8faff]"
+                    className="block min-h-11 w-full rounded-xl border border-[#e5eaf4] bg-[#f8faff] p-4 text-left hover:border-[#5479bd]"
                   >
                     {body}
                   </button>
                 ) : (
-                  <div key={activity.id} className="border-l-2 border-[#dbe4f5] pl-5">
+                  <div key={activity.id} className="rounded-xl border border-[#e5eaf4] bg-[#f8faff] p-4">
                     {body}
                   </div>
                 )
@@ -123,7 +125,7 @@ export function AdminDashboard({
       </div>
       <Card className="mt-6 p-6">
         <div className="mb-4 flex flex-wrap justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-xl font-bold">
+          <h2 className="flex items-center gap-2 text-lg font-semibold">
             <Icon name="calendar" />
             Upcoming Appointments
           </h2>
@@ -131,12 +133,12 @@ export function AdminDashboard({
             View all appointments
           </Button>
         </div>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto rounded-xl border border-[#e5eaf4]">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="bg-[#f7f9fd] text-[#526481]">
               <tr>
                 {['Date & Time', 'Patient', 'Service', 'Dentist', 'Status'].map((h) => (
-                  <th className="px-4 py-3" key={h}>
+                  <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wide" key={h}>
                     {h}
                   </th>
                 ))}
@@ -169,7 +171,7 @@ export function AdminDashboard({
             <Icon name="tooth" className="size-11" />
           </span>
           <div>
-            <h2 className="text-xl font-bold">Keep up the great care!</h2>
+            <h2 className="text-lg font-semibold">Keep up the great care!</h2>
             <p className="mt-1 text-[#526481]">Your clinic is running smoothly today.</p>
             <span className="mt-3 inline-block rounded-full bg-[#e6f5ef] px-3 py-1 text-xs font-bold text-[#216e51]">
               System Online
@@ -177,7 +179,7 @@ export function AdminDashboard({
           </div>
         </Card>
         <Card className="p-6">
-          <h2 className="text-xl font-bold">Quick Info</h2>
+          <h2 className="text-lg font-semibold">Quick Info</h2>
           <dl className="mt-4 space-y-4 text-sm">
             {[
               [
