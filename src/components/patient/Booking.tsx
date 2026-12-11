@@ -47,7 +47,7 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
   const selectedDentist = availableDentists.find((dentist) => idOf(dentist) === dentistId)
 
   const slotsInfo = (day: string, now = clock) =>
-    getSlots(
+    !day || day <= clinicDate(new Date(now)) ? [] : getSlots(
       data,
       dentistId,
       day,
@@ -78,6 +78,13 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
   }
 
   const confirm = async () => {
+    if (!date || date <= clinicDate()) {
+      setBookingError('Same-day bookings are not allowed. Please select tomorrow or a later available date.')
+      setDate('')
+      setTime('')
+      setStep(3)
+      return
+    }
     const conflict = validateSlot(
       data,
       dentistId,
@@ -244,8 +251,7 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
             <h2 className="text-xl font-bold">Select Date &amp; Time</h2>
 
             <p className="mt-2 text-sm text-[#526481]">
-              Times are in Philippine time. Booked and unavailable times stay visible but cannot be
-              selected.
+              Book at least one calendar day in advance (Philippine time). Same-day bookings are not allowed. Booked and unavailable times cannot be selected.
             </p>
 
             <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
