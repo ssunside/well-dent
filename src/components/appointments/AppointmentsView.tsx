@@ -79,7 +79,7 @@ export function AppointmentsView({
             : 'View upcoming appointments and your complete appointment history.'
         }
       />
-      <Card className="overflow-hidden">
+      <Card className={`overflow-hidden ${admin ? '' : 'border-t-4 border-t-[#315C9B]'}`}>
         <div className="flex flex-wrap gap-3 border-b border-[#e5eaf3] p-4">
           {admin && (
             <input
