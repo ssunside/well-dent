@@ -28,7 +28,7 @@ export function Header({
   const unread = notifications.filter((item) => !item.read)
   return (
     <header
-      className="relative z-40 flex print:hidden items-center justify-end gap-3 border-b border-[#e2e7f1] bg-white px-4 py-4 md:px-8"
+      className="relative z-40 flex print:hidden items-center justify-end gap-2 border-b border-[#e2e7f1] bg-white px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-4 md:px-8"
       onKeyDown={(event) => {
         if (event.key === 'Escape' && open) {
           setOpen(false)
