@@ -37,8 +37,8 @@ export function Header({
       }}
     >
       {menu}
-      {user.role === 'admin' && <span className="mr-auto hidden text-sm font-medium text-[#526481] md:block">Admin Portal</span>}
-      <div className="relative">
+      <span className={`min-w-0 flex-1 truncate text-sm font-semibold text-[#20365F] ${user.role === 'admin' ? 'lg:block' : 'lg:hidden'}`}>{user.role === 'admin' ? 'Admin Portal' : 'Patient Portal'}</span>
+      <div className="relative shrink-0">
         <button
           aria-label={`Notifications: ${unread.length} unread`}
           aria-expanded={open}
@@ -53,7 +53,7 @@ export function Header({
           )}
         </button>
         {open && (
-          <Card className="fixed inset-x-3 top-[4.75rem] overflow-hidden sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[390px]">
+          <Card className="fixed inset-x-3 top-[4rem] overflow-hidden sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[390px]">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e6eaf2] px-4 py-2">
               <div>
                 <strong>Notifications</strong>
@@ -109,11 +109,11 @@ export function Header({
           </Card>
         )}
       </div>
-      <span className="h-8 w-px bg-[#d8dfed]" />
+      <span className="hidden h-8 w-px bg-[#d8dfed] sm:block" />
       <button
         aria-label={user.role === 'admin' ? 'Admin Profile' : 'My Profile'}
         onClick={() => onNavigate('profile')}
-        className="flex min-h-11 items-center gap-3 rounded-xl p-1.5 pr-3 hover:bg-[#EAF0FF] focus-visible:outline-2 focus-visible:outline-[#315C9B]"
+        className="flex min-h-11 shrink-0 items-center gap-3 rounded-xl p-1.5 sm:pr-3 hover:bg-[#EAF0FF] focus-visible:outline-2 focus-visible:outline-[#315C9B]"
       >
         <DentistAvatar
           name={`${user.firstName} ${user.lastName}`}
