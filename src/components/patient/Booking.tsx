@@ -150,7 +150,7 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
             className="flex items-center gap-2 text-sm font-semibold"
           >
             <span
-              className={`grid size-8 place-items-center rounded-full ${step >= index + 1 ? 'bg-[#20365F] text-white' : 'bg-[#dfe5f1] text-[#526481]'}`}
+              className={`grid size-8 shrink-0 place-items-center rounded-full ${step >= index + 1 ? 'bg-[#20365F] text-white' : 'bg-[#dfe5f1] text-[#526481]'}`}
             >
               {index + 1}
             </span>
@@ -215,7 +215,7 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
                     setBookingError('')
                     setStep(3)
                   }}
-                  className={`flex items-center gap-4 rounded-xl border p-4 text-left sm:p-5 transition-shadow hover:shadow-sm ${dentistId === idOf(dentist) ? 'border-[#315C9B] bg-[#f1f5ff] ring-2 ring-[#315C9B]/15' : 'border-[#e0e6f1]'}`}
+                  className={`flex min-w-0 items-center gap-3 rounded-xl border p-4 text-left sm:p-5 transition-shadow hover:shadow-sm ${dentistId === idOf(dentist) ? 'border-[#315C9B] bg-[#f1f5ff] ring-2 ring-[#315C9B]/15' : 'border-[#e0e6f1]'}`}
                 >
                   <DentistAvatar
                     name={dentist.fullName}
@@ -224,7 +224,7 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
                         ? dentist.profileImage?.url ?? null
                         : null
                     }
-                    className="size-14 text-lg"
+                    className="size-14 shrink-0 text-lg"
                   />
 
                   <span>
@@ -346,7 +346,7 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
         )}
 
         {step > 1 && (
-          <div className="mt-7 flex flex-wrap justify-between gap-3">
+          <div className="mt-7 flex flex-wrap justify-between gap-3 [&>button]:flex-1 sm:[&>button]:flex-none">
             <Button variant="secondary" disabled={submitting} onClick={() => changeStep(step - 1)}>
               Back
             </Button>
