@@ -207,7 +207,7 @@ export default function WellDentApp({
               aria-label="Open navigation"
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen(true)}
-              className="mr-auto grid size-11 place-items-center rounded-xl text-[#20365F] lg:hidden"
+              className="grid size-11 shrink-0 place-items-center rounded-xl text-[#20365F] lg:hidden"
             >
               <Icon name="menu" />
             </button>
