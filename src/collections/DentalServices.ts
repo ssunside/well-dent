@@ -12,7 +12,7 @@ export const DentalServices: CollectionConfig = {
   },
   fields: [
     { name: 'name', type: 'text', required: true, unique: true },
-    { name: 'description', type: 'textarea', required: true },
+    { name: 'description', type: 'textarea', required: true, maxLength: 150 },
     { name: 'price', type: 'number', required: true, min: 0 },
     { name: 'durationMinutes', type: 'number', required: true, min: 15 },
     {
