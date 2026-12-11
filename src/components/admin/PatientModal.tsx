@@ -113,7 +113,7 @@ export function PatientModal({
         inputMode={undefined}
         autoComplete={undefined}
         maxLength={undefined}
-        placeholder={undefined}
+        placeholder={`Enter ${label.toLowerCase()}`}
         className={`${inputClass} ${errors[key] ? invalidInputClass : ''}`}
         value={values[key]}
         aria-invalid={Boolean(errors[key])}
@@ -133,7 +133,7 @@ export function PatientModal({
         {input('firstName', 'First Name')}
         {input('lastName', 'Last Name')}
 
-        <Field label="Email" reserveError>
+        <Field label="Email Address" reserveError>
           <input className={inputClass} value={patient.email} disabled />
         </Field>
 
