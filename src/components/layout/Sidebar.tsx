@@ -53,7 +53,7 @@ export function Sidebar({
         </button>
       </div>
       <nav aria-label="Portal navigation" className="flex-1 space-y-1.5 overflow-y-auto px-4 pb-5">
-        {role === 'admin' && <p className="px-4 pb-2 text-xs font-semibold tracking-wider text-blue-200">WORKSPACE</p>}
+        <p className="px-4 pb-2 text-xs font-semibold tracking-wider text-blue-200">{role === 'admin' ? 'WORKSPACE' : 'PATIENT PORTAL'}</p>
         {nav.map(([key, icon, label]) => (
           <button
             key={key}
