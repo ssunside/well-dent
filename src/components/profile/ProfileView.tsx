@@ -15,6 +15,7 @@ import { Modal } from '@/components/ui/Modal'
 import { DentistAvatar, PhotoField } from '@/components/ui/DentistPhotos'
 import type { RunAction, User } from '@/lib/clinic/types'
 import { formatPhilippineMobileNumber, isValidPhilippineMobileNumber } from '@/lib/clinic/contact'
+import { ContactNumberInput } from '@/components/ui/ContactNumberInput'
 import { personNameError } from '@/lib/clinic/name'
 
 type Fields = { firstName: string; lastName: string; contactNumber: string }
@@ -253,22 +254,20 @@ export function ProfileView({
 
   const input = (name: keyof Fields, label: string) => (
     <Field label={label} error={errors[name]} reserveError>
-      <input
+      {name === 'contactNumber' ? <ContactNumberInput value={editing ? draft.contactNumber : current.contactNumber} readOnly={!editing} error={errors[name]} onChange={(value) => { setDraft((previous) => ({ ...previous, contactNumber: value })); setErrors((previous) => ({ ...previous, contactNumber: '' })) }} /> : <input
         name={name}
         className={`${inputClass} ${errors[name] ? invalidInputClass : ''}`}
         value={editing ? draft[name] : current[name]}
         readOnly={!editing}
         aria-invalid={Boolean(errors[name])}
-        type={name === 'contactNumber' ? 'tel' : 'text'}
-        inputMode={name === 'contactNumber' ? 'tel' : undefined}
-        autoComplete={name === 'contactNumber' ? 'tel' : undefined}
-        maxLength={name === 'contactNumber' ? 14 : undefined}
-        placeholder={name === 'contactNumber' ? '+63 9XXXXXXXXX' : undefined}
+        type={'text'}
+        inputMode={undefined}
+        autoComplete={undefined}
+        maxLength={undefined}
+        placeholder={undefined}
         onChange={(event) => {
           const value =
-            name === 'contactNumber'
-              ? formatPhilippineMobileNumber(event.target.value)
-              : event.target.value
+            event.target.value
 
           setDraft((previous) => ({ ...previous, [name]: value }))
 
@@ -287,7 +286,7 @@ export function ProfileView({
             })
           }
         }}
-      />
+      />}
     </Field>
   )
 
