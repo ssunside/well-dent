@@ -28,7 +28,7 @@ export function Header({
   const unread = notifications.filter((item) => !item.read)
   return (
     <header
-      className="relative z-40 flex print:hidden items-center justify-end gap-3 border-b border-[#e2e7f1] bg-[#f8f9fe] px-4 py-4 md:px-8"
+      className="relative z-40 flex print:hidden items-center justify-end gap-3 border-b border-[#e2e7f1] bg-white px-4 py-4 md:px-8"
       onKeyDown={(event) => {
         if (event.key === 'Escape' && open) {
           setOpen(false)
@@ -37,6 +37,7 @@ export function Header({
       }}
     >
       {menu}
+      {user.role === 'admin' && <span className="mr-auto hidden text-sm font-medium text-[#526481] md:block">Admin Portal</span>}
       <div className="relative">
         <button
           aria-label={`Notifications: ${unread.length} unread`}

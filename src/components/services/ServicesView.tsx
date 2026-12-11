@@ -200,6 +200,7 @@ function ServiceModal({
           <input
             className={`${inputClass} ${errors.name ? invalidInputClass : ''}`}
             name="name"
+            placeholder="Enter service name"
             defaultValue={service?.name}
             aria-invalid={Boolean(errors.name)}
             onChange={() => clear('name')}
@@ -210,18 +211,20 @@ function ServiceModal({
             rows={4}
             className={`min-h-28 resize-y rounded-xl border p-3 text-sm outline-none focus:border-[#315C9B] ${errors.description ? 'border-[#d94a55]' : 'border-[#d6deed]'}`}
             name="description"
+            placeholder="Describe the dental service"
             defaultValue={service?.description}
             aria-invalid={Boolean(errors.description)}
             onChange={() => clear('description')}
           />
         </Field>
         <div className="grid items-start gap-4 sm:grid-cols-2">
-          <Field label="Price" error={errors.price} reserveError>
+          <Field label="Price (PHP)" error={errors.price} reserveError>
             <input
               className={`${inputClass} ${errors.price ? invalidInputClass : ''}`}
               type="number"
               min="0"
               name="price"
+              placeholder="Enter price in PHP"
               defaultValue={service?.price}
               aria-invalid={Boolean(errors.price)}
               onChange={() => clear('price')}
@@ -234,6 +237,7 @@ function ServiceModal({
               min="15"
               step="15"
               name="durationMinutes"
+              placeholder="Enter duration in minutes"
               defaultValue={service?.durationMinutes ?? 30}
               aria-invalid={Boolean(errors.durationMinutes)}
               onChange={() => clear('durationMinutes')}

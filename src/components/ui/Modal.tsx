@@ -48,9 +48,9 @@ export function Modal({
         onClose()
       }}
       style={size === 'schedule' ? { maxWidth: 704 } : undefined}
-      className={`fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] overflow-hidden rounded-3xl bg-white p-0 text-[#172B52] shadow-2xl backdrop:bg-[#172B52]/50 flex flex-col ${width}`}
+      className={`fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] overflow-hidden rounded-2xl bg-white p-0 text-[#172B52] shadow-2xl backdrop:bg-[#172B52]/50 flex flex-col ${width}`}
     >
-      <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#edf0f5] bg-white px-5 py-4 sm:px-6">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#edf0f5] bg-white px-5 py-4 sm:px-6">
         <h2 id={id} className="break-words text-xl font-bold">
           {title}
         </h2>

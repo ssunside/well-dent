@@ -601,7 +601,7 @@ function ScheduleModal({
                   setReason(event.target.value)
                   setDateError('')
                 }}
-                placeholder="Reason (leave, absence)"
+                placeholder="Enter reason for unavailability"
               />
             </Field>
             <div
