@@ -54,13 +54,13 @@ export function AdminDashboard({
   })
   return (
     <>
-      <section className="relative mb-7 overflow-hidden rounded-3xl bg-gradient-to-br from-[#172B52] to-[#315C9B] p-6 text-white sm:p-9">
+      <section className="relative mb-7 overflow-hidden rounded-2xl bg-gradient-to-br from-[#172B52] to-[#315C9B] p-4 sm:rounded-3xl text-white sm:p-9">
         <div className="relative z-10 flex flex-wrap items-end justify-between gap-5">
           <div><p className="mb-3 text-xs font-semibold uppercase tracking-[.2em] text-blue-200">Clinic workspace / Overview</p><h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Admin Dashboard</h1><p className="mt-2 text-blue-100">Welcome back, Admin. Here is your clinic overview.</p><p className="mt-5 text-sm text-blue-100">{prettyDate(clinicDate())} · {todayCount} confirmed appointments today</p></div>
           <button type="button" onClick={() => navigate('manage-appointments')} className="flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-[#20365F] hover:bg-blue-50"><Icon name="calendar" /> Manage appointments</button>
         </div><Icon name="tooth" className="pointer-events-none absolute -right-8 -top-12 size-64 text-white/10" />
       </section>
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-3 sm:gap-5 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard
           icon="calendar"
           label="Total Appointments"
@@ -84,7 +84,7 @@ export function AdminDashboard({
       </div>
       <div className="mt-6 grid items-stretch gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(320px,1fr)]">
         <AppointmentTrendsChart trends={trends} paginated className="h-full p-5 sm:p-6" />
-        <Card className="h-full p-6">
+        <Card className="h-full p-4 sm:p-6">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <Icon name="clock" />
             Recent Activities
@@ -123,7 +123,7 @@ export function AdminDashboard({
           </div>
         </Card>
       </div>
-      <Card className="mt-6 p-6">
+      <Card className="mt-6 p-3 sm:p-6">
         <div className="mb-4 flex flex-wrap justify-between gap-2">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <Icon name="calendar" />
