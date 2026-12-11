@@ -1,5 +1,7 @@
 import path from 'path'
 import { buildConfig } from 'payload'
+import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
+import { supabaseMediaAdapter } from './lib/supabaseMediaStorage'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { en as adminLanguage } from '@payloadcms/translations/languages/en'
 import { fileURLToPath } from 'url'
@@ -92,5 +94,5 @@ export default buildConfig({
     fallback: true,
     defaultLocale: 'en',
   },
-  plugins: [],
+  plugins: [cloudStoragePlugin({ collections: { media: { adapter: supabaseMediaAdapter, disableLocalStorage: true } } })],
 })
