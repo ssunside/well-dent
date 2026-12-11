@@ -41,10 +41,10 @@ export function ResetPasswordScreen({ token }: { token: string }) {
           </div>
         </div>
 
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[.18em] text-[#315C9B]">Patient account · Password recovery</p>
         <h2 className="text-3xl font-bold tracking-tight text-[#172B52]">Reset Password</h2>
         <p className="mt-2 text-sm leading-6 text-[#657594]">
-          Choose a new password for your patient account. Your password must contain at least 8
-          characters, including uppercase, lowercase, and a number.
+          Create a new password to securely regain access to your patient account.
         </p>
 
         {!token ? (
@@ -67,6 +67,7 @@ export function ResetPasswordScreen({ token }: { token: string }) {
                 <input
                   className={`${inputClass} pr-20 ${fieldError('password') ? invalidInputClass : ''}`}
                   type={showPassword ? 'text' : 'password'}
+                  id="reset-password"
                   name="password"
                   placeholder="Enter your new password"
                   minLength={8}
@@ -76,6 +77,8 @@ export function ResetPasswordScreen({ token }: { token: string }) {
                 />
                 <button
                   type="button"
+                  aria-label={showPassword ? 'Hide passwords' : 'Show passwords'}
+                  aria-pressed={showPassword}
                   onClick={() => setShowPassword((value) => !value)}
                   className="absolute inset-y-0 right-3 text-xs font-semibold text-[#315C9B]"
                 >
@@ -84,10 +87,16 @@ export function ResetPasswordScreen({ token }: { token: string }) {
               </div>
             </Field>
 
+            <div className="rounded-xl border border-[#dfe5f2] bg-[#F5F7FD] p-3 text-sm text-[#526481]">
+              <p className="font-semibold text-[#172B52]">Password requirements</p>
+              <p className="mt-1">At least 8 characters, one uppercase letter, one lowercase letter, and one number.</p>
+            </div>
+
             <Field label="Confirm New Password" error={fieldError('confirmPassword')}>
               <input
                 className={`${inputClass} ${fieldError('confirmPassword') ? invalidInputClass : ''}`}
                 type={showPassword ? 'text' : 'password'}
+                id="reset-confirm-password"
                 name="confirmPassword"
                 placeholder="Re-enter your new password"
                 minLength={8}
