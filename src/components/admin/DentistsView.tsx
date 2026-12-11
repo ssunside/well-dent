@@ -18,6 +18,7 @@ import { idOf, prettyDate, clinicDate } from '@/lib/clinic/format'
 import { personNameError } from '@/lib/clinic/name'
 import { activeSchedules, dentistIsAvailable } from '@/lib/clinic/availability'
 import { formatPhilippineMobileNumber, isValidPhilippineMobileNumber } from '@/lib/clinic/contact'
+import { ContactNumberInput } from '@/components/ui/ContactNumberInput'
 import type { ClinicData, RunAction, Dentist } from '@/lib/clinic/types'
 import { DENTAL_SPECIALIZATIONS } from '@/lib/clinic/specializations'
 import { useRunner, ConfirmDialog } from '@/components/admin/AdminShared'
@@ -343,18 +344,7 @@ function DentistModal({
           </Field>
 
           <Field label="Contact Number *" error={errors.contactNumber} reserveError>
-            <input
-              name="contactNumber"
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              maxLength={14}
-              className={`${inputClass} ${errors.contactNumber ? invalidInputClass : ''}`}
-              placeholder="+63 9XXXXXXXXX"
-              value={values.contactNumber}
-              aria-invalid={Boolean(errors.contactNumber)}
-              onChange={(event) => changeValue('contactNumber', event.target.value)}
-            />
+            <ContactNumberInput value={values.contactNumber} onChange={(value) => changeValue('contactNumber', value)} error={errors.contactNumber} />
           </Field>
         </section>
 
