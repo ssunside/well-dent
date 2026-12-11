@@ -49,7 +49,7 @@ export function NotificationsView({
           </div>
         }
       />
-      <Card>
+      <Card className="border-t-4 border-t-[#315C9B]">
         <div className="flex flex-wrap gap-2 border-b border-[#e5eaf3] p-3">
           {['all', 'unread', 'read'].map((value) => (
             <button
