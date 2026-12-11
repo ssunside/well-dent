@@ -148,12 +148,13 @@ function ServiceModal({
   const formRef = useRef<HTMLFormElement>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const saver = useRunner(run)
+  const [description, setDescription] = useState(service?.description ?? '')
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const values = Object.fromEntries(new FormData(event.currentTarget))
     const found = {
       name: String(values.name ?? '').trim() ? '' : 'Service name is required.',
-      description: String(values.description ?? '').trim() ? '' : 'Description is required.',
+      description: !String(values.description ?? '').trim() ? 'Description is required.' : String(values.description ?? '').length > 150 ? 'Description must not exceed 150 characters.' : '',
       price: Number(values.price) >= 0 && String(values.price ?? '') ? '' : 'Enter a valid price.',
       durationMinutes: Number(values.durationMinutes) >= 15 ? '' : 'Use at least 15 minutes.',
     }
@@ -212,10 +213,13 @@ function ServiceModal({
             className={`min-h-28 resize-y rounded-xl border p-3 text-sm outline-none focus:border-[#315C9B] ${errors.description ? 'border-[#d94a55]' : 'border-[#d6deed]'}`}
             name="description"
             placeholder="Describe the dental service"
-            defaultValue={service?.description}
+            value={description}
+            maxLength={150}
+            aria-describedby={`${formId}-description-count`}
             aria-invalid={Boolean(errors.description)}
-            onChange={() => clear('description')}
+            onChange={(e) => { setDescription(e.target.value); clear('description') }}
           />
+          <span id={`${formId}-description-count`} className={`block text-right text-xs ${description.length > 150 ? 'text-[#d94a55]' : 'text-[#526481]'}`}>{description.length}/150 characters</span>
         </Field>
         <div className="grid items-start gap-4 sm:grid-cols-2">
           <Field label="Price (PHP)" error={errors.price} reserveError>
