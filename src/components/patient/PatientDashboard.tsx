@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Button, Card, Icon, PageTitle } from '@/components/ui/ui'
+import { Button, Card, Icon } from '@/components/ui/ui'
 import { itemOf, money, prettyDate, prettyTime, clinicDate } from '@/lib/clinic/format'
 import type { ClinicData, RunAction, User } from '@/lib/clinic/types'
 import { CancelAppointmentDialog } from '@/components/appointments/CancelAppointmentDialog'
@@ -24,12 +24,13 @@ export function PatientDashboard({
   const [cancelId, setCancelId] = useState<string | null>(null)
   return (
     <>
-      <PageTitle
-        title={`Welcome back, ${user.firstName}!`}
-        description="Your smile is our priority."
-      />
+      <div className="mb-7 rounded-2xl bg-gradient-to-br from-[#172B52] to-[#315C9B] p-6 text-white shadow-sm sm:p-8">
+        <p className="text-xs font-semibold uppercase tracking-widest text-blue-200">Patient portal</p>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Welcome back, {user.firstName}!</h1>
+        <p className="mt-2 text-sm text-blue-100">Your smile is our priority.</p>
+      </div>
       {next ? (
-        <Card className="mb-6 flex flex-col items-start gap-5 p-6 md:flex-row md:items-center">
+        <Card className="mb-6 flex flex-col items-start gap-5 border-t-4 border-t-[#315C9B] p-6 md:flex-row md:items-center">
           <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-[#EAF0FF] text-[#20365F]">
             <Icon name="calendar" className="size-8" />
           </span>
@@ -48,7 +49,7 @@ export function PatientDashboard({
           </Button>
         </Card>
       ) : (
-        <Card className="mb-6 flex items-center justify-between gap-4 p-6">
+        <Card className="mb-6 flex flex-wrap items-center justify-between gap-4 border-t-4 border-t-[#315C9B] p-6">
           <div>
             <h2 className="text-xl font-bold text-[#172B52]">No upcoming appointment</h2>
             <p className="mt-1 text-[#657594]">
@@ -59,7 +60,7 @@ export function PatientDashboard({
         </Card>
       )}
       <div className="grid gap-6 xl:grid-cols-2">
-        <Card className="p-6">
+        <Card className="border-t-4 border-t-[#315C9B] p-6">
           <div className="mb-5 flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-xl font-bold text-[#172B52]">
               <Icon name="calendar" />
@@ -77,7 +78,7 @@ export function PatientDashboard({
               <button
                 key={a.id}
                 onClick={() => navigate('appointments')}
-                className="flex w-full items-center gap-4 py-4 text-left"
+                className="flex w-full items-center gap-4 rounded-xl px-2 py-4 text-left hover:bg-[#f7f9fe]"
               >
                 <span className="grid size-12 place-items-center rounded-2xl bg-[#EAF0FF] text-[#20365F]">
                   <Icon name="calendar" />
@@ -98,7 +99,7 @@ export function PatientDashboard({
             )}
           </div>
         </Card>
-        <Card className="p-6">
+        <Card className="border-t-4 border-t-[#315C9B] p-6">
           <h2 className="mb-5 flex items-center gap-2 text-xl font-bold text-[#172B52]">
             <Icon name="tooth" />
             Dental Services
@@ -108,7 +109,7 @@ export function PatientDashboard({
               .filter((s) => s.active && !s.archived)
               .slice(0, 4)
               .map((service) => (
-                <div key={service.id} className="rounded-2xl bg-[#f7f9fe] p-4">
+                <div key={service.id} className="rounded-xl border border-[#e0e6f1] bg-[#f7f9fe] p-4">
                   <span className="grid size-10 place-items-center rounded-xl bg-[#e3ebff] text-[#20365F]">
                     <Icon name="tooth" />
                   </span>
