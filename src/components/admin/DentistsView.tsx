@@ -323,7 +323,7 @@ function DentistModal({
               <input
                 name="fullName"
                 className={`${inputClass} ${errors.fullName ? invalidInputClass : ''}`}
-                placeholder="e.g. Dr. Maria Santos"
+                placeholder="Enter dentist’s full name"
                 value={values.fullName}
                 aria-invalid={Boolean(errors.fullName)}
                 onChange={(event) => changeValue('fullName', event.target.value)}
@@ -336,7 +336,7 @@ function DentistModal({
               type="email"
               name="email"
               className={`${inputClass} ${errors.email ? invalidInputClass : ''}`}
-              placeholder="dentist@email.com"
+              placeholder="Enter dentist’s email address"
               value={values.email}
               aria-invalid={Boolean(errors.email)}
               onChange={(event) => changeValue('email', event.target.value)}
@@ -363,7 +363,7 @@ function DentistModal({
                   setErrors((current) => ({ ...current, specialization: '' }))
               }}
             >
-              <option value="">Search or select specialization</option>
+              <option value="">Select specialization</option>
               {DENTAL_SPECIALIZATIONS.map((item) => (
                 <option key={item}>{item}</option>
               ))}
@@ -442,7 +442,7 @@ function DentistModal({
               {visibleServices.map((service) => (
                 <label
                   key={service.id}
-                  className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-[#e2e7f1] p-3 hover:bg-[#f7f9fd]"
+                  className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border p-3 ${selected.includes(idOf(service)) ? 'border-[#5479bd] bg-[#EAF0FF]' : 'border-[#e2e7f1] hover:bg-[#f7f9fd]'}`}
                 >
                   <input
                     type="checkbox"
