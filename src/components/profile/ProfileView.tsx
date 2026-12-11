@@ -95,6 +95,7 @@ function PasswordDialog({
         name={name}
         type={type}
         autoComplete={autoComplete}
+        placeholder={`Enter your ${label.toLowerCase()}`}
         className={`${inputClass} ${errors[name] ? invalidInputClass : ''}`}
         aria-invalid={Boolean(errors[name])}
         onChange={(event) => {
@@ -264,7 +265,7 @@ export function ProfileView({
         inputMode={undefined}
         autoComplete={undefined}
         maxLength={undefined}
-        placeholder={undefined}
+        placeholder={`Enter your ${label.toLowerCase()}`}
         onChange={(event) => {
           const value =
             event.target.value
