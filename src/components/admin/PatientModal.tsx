@@ -8,6 +8,7 @@ import { idOf, prettyDate } from '@/lib/clinic/format'
 import type { ClinicData, RunAction, User } from '@/lib/clinic/types'
 import { useRunner, FormError } from '@/components/admin/AdminShared'
 import { formatPhilippineMobileNumber, isValidPhilippineMobileNumber } from '@/lib/clinic/contact'
+import { ContactNumberInput } from '@/components/ui/ContactNumberInput'
 import { personNameError } from '@/lib/clinic/name'
 
 export function PatientModal({
@@ -106,25 +107,23 @@ export function PatientModal({
 
   const input = (key: keyof typeof values, label: string) => (
     <Field label={label} error={errors[key]} reserveError>
-      <input
+      {key === 'contactNumber' ? <ContactNumberInput value={values.contactNumber} onChange={(value) => change(key, value)} error={errors[key]} /> : <input
         name={key}
-        type={key === 'contactNumber' ? 'tel' : 'text'}
-        inputMode={key === 'contactNumber' ? 'tel' : undefined}
-        autoComplete={key === 'contactNumber' ? 'tel' : undefined}
-        maxLength={key === 'contactNumber' ? 14 : undefined}
-        placeholder={key === 'contactNumber' ? '+63 9XXXXXXXXX' : undefined}
+        type={'text'}
+        inputMode={undefined}
+        autoComplete={undefined}
+        maxLength={undefined}
+        placeholder={undefined}
         className={`${inputClass} ${errors[key] ? invalidInputClass : ''}`}
         value={values[key]}
         aria-invalid={Boolean(errors[key])}
         onChange={(event) =>
           change(
             key,
-            key === 'contactNumber'
-              ? formatPhilippineMobileNumber(event.target.value)
-              : event.target.value,
+            event.target.value,
           )
         }
-      />
+      />}
     </Field>
   )
 
