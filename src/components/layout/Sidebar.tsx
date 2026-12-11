@@ -38,7 +38,7 @@ export function Sidebar({
   const nav = role === 'admin' ? adminNav : patientNav
   return (
     <aside
-      className={`print:hidden fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col overflow-hidden bg-gradient-to-b from-[#172B52] to-[#20365F] text-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
+      className={`print:hidden fixed inset-y-0 left-0 z-50 flex w-[264px] max-w-[85vw] flex-col overflow-hidden bg-gradient-to-b from-[#172B52] to-[#20365F] text-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
     >
       <div className="flex items-center justify-between mx-4 mb-5 border-b border-white/10 px-3 pb-6 pt-7">
         <div className="flex items-center gap-3">
@@ -48,7 +48,7 @@ export function Sidebar({
             <span className="text-sm text-blue-200">Dental Care</span>
           </div>
         </div>
-        <button onClick={() => setMobileOpen(false)} className="lg:hidden">
+        <button onClick={() => setMobileOpen(false)} className="grid size-11 shrink-0 place-items-center rounded-xl hover:bg-white/10 lg:hidden">
           <Icon name="close" />
         </button>
       </div>
@@ -62,7 +62,7 @@ export function Sidebar({
               setPage(key)
               setMobileOpen(false)
             }}
-            className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm transition ${page === key ? 'bg-white font-semibold text-[#20365F] shadow-md' : 'text-blue-100 hover:bg-white/10'}`}
+            className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm transition ${page === key ? 'bg-white font-semibold text-[#20365F] shadow-md' : 'text-blue-100 hover:bg-white/10'}`}
           >
             <Icon name={icon} className="size-5 shrink-0" />
             <span className="flex-1">{label}</span>
@@ -73,7 +73,7 @@ export function Sidebar({
       <div className="border-t border-white/10 p-3">
         <button
           onClick={logout}
-          className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-blue-100 hover:bg-white/8"
+          className="flex min-h-11 w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-blue-100 hover:bg-white/8"
         >
           <Icon name="logout" />
           Logout
