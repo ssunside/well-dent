@@ -56,7 +56,7 @@ export function AdminDashboard({
     <>
       <PageTitle
         title="Admin Dashboard"
-        description="Welcome back, Admin! Here’s what’s happening at WellDent Dental Care."
+        description="Welcome back, Admin! Here’s your clinic overview."
       />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard
@@ -87,7 +87,7 @@ export function AdminDashboard({
             <Icon name="clock" />
             Recent Activities
           </h2>
-          <div className="mt-5 space-y-5">
+          <div className="mt-5 space-y-4">
             {data.activities
               .filter((activity) => !/review/i.test(activity.target ?? activity.title))
               .slice(0, 5)
@@ -128,7 +128,7 @@ export function AdminDashboard({
             Upcoming Appointments
           </h2>
           <Button variant="ghost" onClick={() => navigate('manage-appointments')}>
-            View All →
+            View all appointments
           </Button>
         </div>
         <div className="overflow-x-auto">
@@ -144,7 +144,7 @@ export function AdminDashboard({
             </thead>
             <tbody>
               {upcoming.slice(0, 4).map((a) => (
-                <tr key={a.id} className="border-b border-[#edf0f5]">
+                <tr key={a.id} className="border-b border-[#edf0f5] hover:bg-[#f8faff]">
                   <td className="px-4 py-4">
                     {prettyDate(a.date)} · {prettyTime(a.time)}
                   </td>
