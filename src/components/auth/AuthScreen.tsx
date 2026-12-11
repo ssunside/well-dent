@@ -131,18 +131,18 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
               : mode === 'register'
               ? 'Create a patient account'
               : portal === 'admin'
-                ? 'ADMIN LOG IN'
-                : 'PATIENT LOG IN'}
+                ? 'Admin sign in'
+                : 'Patient sign in'}
           </h2>
 
           <p className="mt-3 text-[#657594]">
             {mode === 'forgot'
               ? 'Enter the email address linked to your patient account. We will send you a password reset link.'
               : mode === 'register'
-              ? 'Your appointment journey starts here.'
+              ? 'Enter your details to create your patient account.'
               : portal === 'admin'
                 ? 'Securely manage appointments, patients, dentists, schedules, and clinic reports.'
-                : 'Access your appointments and patient dashboard.'}
+                : 'Enter your email address and password to access your account.'}
           </p>
 
           <form onSubmit={submit} noValidate className="mt-8 grid gap-5">
@@ -152,6 +152,8 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
                   <input
                     className={`${inputClass} ${fieldError('firstName') ? invalidInputClass : ''}`}
                     name="firstName"
+                    placeholder="Enter your first name"
+                    autoComplete="given-name"
                     required
                     aria-invalid={Boolean(fieldError('firstName'))}
                     onChange={(event) => {
@@ -172,6 +174,8 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
                   <input
                     className={`${inputClass} ${fieldError('lastName') ? invalidInputClass : ''}`}
                     name="lastName"
+                    placeholder="Enter your last name"
+                    autoComplete="family-name"
                     required
                     aria-invalid={Boolean(fieldError('lastName'))}
                     onChange={(event) => {
@@ -195,6 +199,7 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
                 className={`${inputClass} ${fieldError('email') ? invalidInputClass : ''}`}
                 type="email"
                 name="email"
+                placeholder="Enter your email address"
                 required
                 autoComplete="email"
                 aria-invalid={Boolean(fieldError('email'))}
@@ -229,6 +234,7 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
                   className={`${inputClass} pr-20 ${fieldError('password') ? invalidInputClass : ''}`}
                   type={showPassword ? 'text' : 'password'}
                   name="password"
+                  placeholder={mode === 'register' ? 'Create a password' : 'Enter your password'}
                   minLength={8}
                   required
                   autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
@@ -257,6 +263,7 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
                   className={`${inputClass} ${fieldError('confirmPassword') ? invalidInputClass : ''}`}
                   type={showPassword ? 'text' : 'password'}
                   name="confirmPassword"
+                  placeholder="Re-enter your password"
                   minLength={8}
                   required
                   autoComplete="new-password"
@@ -275,7 +282,7 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
                 {portal === 'patient' && (
                   <button
                     type="button"
-                    onClick={() => setMode('forgot')}
+                    onClick={() => { setMode('forgot'); setResult(null); setShowPassword(false) }}
                     className="font-semibold text-[#315C9B]"
                   >
                     Forgot Password?
@@ -300,8 +307,8 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
                   ? 'Send Reset Link'
                   : mode === 'login'
                   ? portal === 'admin'
-                    ? 'Login as Administrator'
-                    : 'Login as Patient'
+                    ? 'Sign in as administrator'
+                    : 'Sign in as patient'
                   : 'Create Account'}
             </Button>
           </form>
@@ -313,6 +320,7 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
                 type="button"
                 onClick={() => {
                   setMode(mode === 'login' ? 'register' : 'login')
+                  setShowPassword(false)
                   setResult(null)
                 }}
                 className="font-bold text-[#315C9B]"
