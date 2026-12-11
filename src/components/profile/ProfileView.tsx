@@ -310,7 +310,7 @@ export function ProfileView({
       )}
 
       <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
-        <Card className="p-6 text-center">
+        <Card className="border-t-4 border-t-[#315C9B] p-6 text-center">
           <DentistAvatar
             name={`${current.firstName} ${current.lastName}`}
             photo={admin ? (editing ? draftPhoto : photo) : null}
@@ -328,7 +328,7 @@ export function ProfileView({
           </span>
         </Card>
 
-        <Card className="p-5 sm:p-6">
+        <Card className="border-t-4 border-t-[#315C9B] p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-xl font-bold text-[#172B52]">Personal Information</h2>
 
