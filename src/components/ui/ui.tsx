@@ -129,7 +129,7 @@ export function Button({
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
     <section
-      className={`rounded-2xl border border-[#dfe5f2] bg-white shadow-[0_8px_30px_rgba(32,54,95,.045)] ${className}`}
+      className={`min-w-0 rounded-2xl border border-[#dfe5f2] bg-white shadow-[0_8px_30px_rgba(32,54,95,.045)] ${className}`}
     >
       {children}
     </section>
@@ -185,7 +185,7 @@ export function PageTitle({
   action?: ReactNode
 }) {
   return (
-    <div className="mb-7 flex flex-wrap items-center justify-between gap-4 border-b border-[#dfe5f2] pb-5">
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 sm:mb-7 sm:gap-4 border-b border-[#dfe5f2] pb-5">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-[#172B52] md:text-3xl">{title}</h1>
         <p className="mt-1.5 text-sm text-[#657594]">{description}</p>
@@ -224,13 +224,13 @@ export function StatCard({
   detail: string
 }) {
   return (
-    <Card className="flex h-full flex-col items-start gap-4 border-t-4 border-t-[#5479bd] p-6">
+    <Card className="flex h-full flex-col items-start gap-3 border-t-4 border-t-[#5479bd] p-4 sm:gap-4 sm:p-6">
       <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#EAF0FF] text-[#20365F]">
         <Icon name={icon} className="size-7" />
       </span>
       <div>
         <p className="text-sm text-[#657594]">{label}</p>
-        <p className="mt-2 text-4xl font-bold text-[#172B52]">{value}</p>
+        <p className="mt-2 text-3xl font-bold sm:text-4xl text-[#172B52]">{value}</p>
         <p className="mt-3 text-xs text-[#526481]">{detail}</p>
       </div>
     </Card>
