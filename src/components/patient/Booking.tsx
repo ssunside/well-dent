@@ -142,7 +142,7 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
         description="Choose an available service, dentist, date, and time. Valid bookings are confirmed automatically."
       />
 
-      <ol className="mb-7 flex flex-wrap items-center gap-3">
+      <ol className="mb-7 flex flex-wrap items-center gap-3 rounded-2xl border border-[#dfe5f2] bg-white p-4">
         {['Service', 'Dentist', 'Date & Time', 'Summary'].map((label, index) => (
           <li
             key={label}
@@ -159,7 +159,7 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
         ))}
       </ol>
 
-      <Card className="p-5 sm:p-6">
+      <Card className="border-t-4 border-t-[#315C9B] p-5 sm:p-6">
         {step === 1 && (
           <div>
             <h2 className="text-xl font-bold text-[#172B52]">Select Dental Service</h2>
@@ -177,7 +177,7 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
                     setBookingError('')
                     setStep(2)
                   }}
-                  className={`rounded-2xl border p-5 text-left ${serviceId === idOf(service) ? 'border-[#315C9B] bg-[#f1f5ff] ring-2 ring-[#315C9B]/15' : 'border-[#e0e6f1] hover:border-[#9fb1d5]'}`}
+                  className={`rounded-xl border p-5 text-left transition-shadow hover:shadow-sm ${serviceId === idOf(service) ? 'border-[#315C9B] bg-[#f1f5ff] ring-2 ring-[#315C9B]/15' : 'border-[#e0e6f1] hover:border-[#9fb1d5]'}`}
                 >
                   <Icon name="tooth" className="size-9 text-[#315C9B]" />
                   <strong className="mt-4 block">{service.name}</strong>
@@ -215,7 +215,7 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
                     setBookingError('')
                     setStep(3)
                   }}
-                  className={`flex items-center gap-4 rounded-2xl border p-5 text-left ${dentistId === idOf(dentist) ? 'border-[#315C9B] bg-[#f1f5ff] ring-2 ring-[#315C9B]/15' : 'border-[#e0e6f1]'}`}
+                  className={`flex items-center gap-4 rounded-xl border p-5 text-left transition-shadow hover:shadow-sm ${dentistId === idOf(dentist) ? 'border-[#315C9B] bg-[#f1f5ff] ring-2 ring-[#315C9B]/15' : 'border-[#e0e6f1]'}`}
                 >
                   <DentistAvatar
                     name={dentist.fullName}
@@ -311,7 +311,7 @@ export function Booking({ data, user, run }: { data: ClinicData; user: User; run
           <div>
             <h2 className="text-xl font-bold">Appointment Summary</h2>
 
-            <div className="mt-5 grid gap-4 rounded-2xl bg-[#f7f9fe] p-5 md:grid-cols-2">
+            <div className="mt-5 grid gap-4 rounded-xl border border-[#dfe5f2] bg-[#f7f9fe] p-5 md:grid-cols-2">
               {[
                 ['Selected Service', selectedService?.name],
                 ['Selected Dentist', selectedDentist?.fullName],
