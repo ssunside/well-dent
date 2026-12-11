@@ -80,7 +80,7 @@ export function AppointmentsView({
         }
       />
       <Card className={`overflow-hidden ${admin ? '' : 'border-t-4 border-t-[#315C9B]'}`}>
-        <div className="flex flex-wrap gap-3 border-b border-[#e5eaf3] p-4">
+        <div className="flex flex-col gap-3 border-b border-[#e5eaf3] p-3 sm:flex-row sm:flex-wrap sm:p-4">
           {admin && (
             <input
               aria-label="Search appointments"
@@ -148,9 +148,9 @@ export function AppointmentsView({
         </div>
         <div className="overflow-x-auto">
           <table
-            className={`w-full text-left text-sm ${admin ? 'min-w-[990px]' : 'min-w-[730px]'}`}
+            className={`block w-full text-left text-sm md:table ${admin ? 'md:min-w-[990px]' : 'md:min-w-[730px]'}`}
           >
-            <thead className="bg-[#f7f9fd] text-[#526481]">
+            <thead className="sr-only bg-[#f7f9fd] text-[#526481] md:not-sr-only md:table-header-group">
               <tr>
                 {headers.map((h) => (
                   <th key={h} className="px-4 py-3 font-semibold">
@@ -159,27 +159,27 @@ export function AppointmentsView({
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#edf0f5]">
+            <tbody className="block space-y-3 p-3 md:table-row-group md:space-y-0 md:divide-y md:divide-[#edf0f5] md:p-0">
               {rows.map((a) => (
-                <tr key={a.id} className="hover:bg-[#fafbfe]">
-                  <td className="px-4 py-4 font-semibold text-[#315C9B]">{a.appointmentCode}</td>
-                  {admin && <td className="px-4 py-4">{fullName(a.patient, data.patients)}</td>}
-                  <td className="px-4 py-4">{itemOf(a.dentist, data.dentists)?.fullName}</td>
-                  <td className="px-4 py-4">{itemOf(a.service, data.services)?.name}</td>
-                  <td className="px-4 py-4">{prettyDate(a.date)}</td>
-                  <td className="px-4 py-4">{prettyTime(a.time)}</td>
-                  <td className="px-4 py-4">
+                <tr key={a.id} className="block rounded-xl border border-[#dfe5f2] p-3 md:table-row md:rounded-none md:border-0 md:p-0 md:hover:bg-[#fafbfe]">
+                  <td data-label="Appointment" className="flex flex-wrap items-center justify-between gap-2 break-words py-2 before:font-medium before:text-[#526481] before:content-[attr(data-label)] md:table-cell md:px-4 md:py-4 md:before:hidden font-semibold text-[#315C9B]">{a.appointmentCode}</td>
+                  {admin && <td data-label="Patient" className="flex flex-wrap items-center justify-between gap-2 break-words py-2 before:font-medium before:text-[#526481] before:content-[attr(data-label)] md:table-cell md:px-4 md:py-4 md:before:hidden">{fullName(a.patient, data.patients)}</td>}
+                  <td data-label="Dentist" className="flex flex-wrap items-center justify-between gap-2 break-words py-2 before:font-medium before:text-[#526481] before:content-[attr(data-label)] md:table-cell md:px-4 md:py-4 md:before:hidden">{itemOf(a.dentist, data.dentists)?.fullName}</td>
+                  <td data-label="Service" className="flex flex-wrap items-center justify-between gap-2 break-words py-2 before:font-medium before:text-[#526481] before:content-[attr(data-label)] md:table-cell md:px-4 md:py-4 md:before:hidden">{itemOf(a.service, data.services)?.name}</td>
+                  <td data-label="Date" className="flex flex-wrap items-center justify-between gap-2 break-words py-2 before:font-medium before:text-[#526481] before:content-[attr(data-label)] md:table-cell md:px-4 md:py-4 md:before:hidden">{prettyDate(a.date)}</td>
+                  <td data-label="Time" className="flex flex-wrap items-center justify-between gap-2 break-words py-2 before:font-medium before:text-[#526481] before:content-[attr(data-label)] md:table-cell md:px-4 md:py-4 md:before:hidden">{prettyTime(a.time)}</td>
+                  <td data-label="Status" className="flex flex-wrap items-center justify-between gap-2 break-words py-2 before:font-medium before:text-[#526481] before:content-[attr(data-label)] md:table-cell md:px-4 md:py-4 md:before:hidden">
                     <Status value={appointmentStatus(a.status, admin)} />
                   </td>
                   {admin && (
-                    <td className="px-4 py-4">
+                    <td data-label="Booked on" className="flex flex-wrap items-center justify-between gap-2 break-words py-2 before:font-medium before:text-[#526481] before:content-[attr(data-label)] md:table-cell md:px-4 md:py-4 md:before:hidden">
                       <time dateTime={a.createdAt}>
                         {prettyDate(clinicDate(new Date(a.createdAt)))}
                       </time>
                     </td>
                   )}
-                  <td className="px-4 py-4">
-                    <div className="flex gap-2">
+                  <td className="block border-t border-[#edf0f5] pt-3 md:table-cell md:border-0 md:px-4 md:py-4">
+                    <div className="flex flex-wrap gap-2 [&>button]:flex-1 md:[&>button]:flex-none">
                       <Button variant="ghost" onClick={() => setSelectedId(a.id)}>
                         View
                       </Button>
