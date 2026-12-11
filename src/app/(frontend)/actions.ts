@@ -850,6 +850,16 @@ export async function mutateAction(input: MutationInput): Promise<ActionResult> 
 
     return fail('This action is not available.')
   } catch (error) {
+    const seen = new Set<unknown>()
+    let cause: unknown = error
+    while (cause && typeof cause === 'object' && !seen.has(cause)) {
+      seen.add(cause)
+      const e = cause as { code?: string; constraint?: string; message?: string; cause?: unknown }
+      if (e.code === '23P01' || /appointments_no_(dentist|patient)_overlap|overlaps an existing patient or dentist appointment/i.test(`${e.constraint ?? ''} ${e.message ?? ''}`)) {
+        return fail('This time slot has already been booked. Please select another available time.')
+      }
+      cause = e.cause
+    }
     return fail(error instanceof Error ? error.message : 'The request could not be completed.')
   }
 }
