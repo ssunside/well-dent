@@ -7,13 +7,14 @@ import { Button, Field, Icon, inputClass, invalidInputClass } from '@/components
 import type { User } from '@/lib/clinic/types'
 import { forgotPasswordAction, loginAction, registerAction, type ActionResult } from '@/app/(frontend)/actions'
 import { useRouter } from 'next/navigation'
-import { formatPhilippineMobileNumber } from '@/lib/clinic/contact'
+import { ContactNumberInput } from '@/components/ui/ContactNumberInput'
 import { personNameError } from '@/lib/clinic/name'
 
 export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
   const router = useRouter()
   const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login')
   const [showPassword, setShowPassword] = useState(false)
+  const [contactNumber, setContactNumber] = useState('')
   const [pending, startTransition] = useTransition()
   const [result, setResult] = useState<ActionResult | null>(null)
   const fieldError = (name: string) => result?.fieldErrors?.[name]
@@ -38,7 +39,7 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
               firstName: String(values.firstName),
               lastName: String(values.lastName),
               email: String(values.email),
-              contactNumber: String(values.contactNumber),
+              contactNumber,
               password: String(values.password),
               confirmPassword: String(values.confirmPassword),
             })
@@ -49,6 +50,7 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
 
       if (mode === 'register') {
         form.reset()
+        setContactNumber('')
         setShowPassword(false)
         setMode('login')
         return
@@ -208,22 +210,7 @@ export function AuthScreen({ portal = 'patient' }: { portal?: User['role'] }) {
 
             {mode === 'register' && (
               <Field label="Contact Number" error={fieldError('contactNumber')}>
-                <input
-                  className={`${inputClass} ${fieldError('contactNumber') ? invalidInputClass : ''}`}
-                  name="contactNumber"
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  maxLength={14}
-                  placeholder="+63 9XXXXXXXXX"
-                  required
-                  aria-invalid={Boolean(fieldError('contactNumber'))}
-                  onChange={(event) => {
-                    event.currentTarget.value = formatPhilippineMobileNumber(
-                      event.currentTarget.value,
-                    )
-                  }}
-                />
+                <ContactNumberInput value={contactNumber} onChange={setContactNumber} error={fieldError('contactNumber')} />
               </Field>
             )}
 
