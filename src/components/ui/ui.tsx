@@ -119,7 +119,7 @@ export function Button({
   return (
     <button
       {...props}
-      className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-[#315C9B] disabled:cursor-not-allowed disabled:opacity-45 ${styles[variant]} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-[#315C9B] disabled:cursor-not-allowed disabled:opacity-45 ${styles[variant]} ${className}`}
     >
       {children}
     </button>
@@ -129,7 +129,7 @@ export function Button({
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
     <section
-      className={`rounded-[20px] border border-[#dfe5f2] bg-white shadow-[0_8px_30px_rgba(32,54,95,.045)] ${className}`}
+      className={`rounded-2xl border border-[#dfe5f2] bg-white shadow-[0_8px_30px_rgba(32,54,95,.045)] ${className}`}
     >
       {children}
     </section>
