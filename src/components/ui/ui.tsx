@@ -119,7 +119,7 @@ export function Button({
   return (
     <button
       {...props}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-[#315C9B] disabled:cursor-not-allowed disabled:opacity-45 ${styles[variant]} ${className}`}
+      className={`inline-flex min-h-11 max-w-full items-center justify-center gap-2 whitespace-normal text-center rounded-xl px-4 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-[#315C9B] disabled:cursor-not-allowed disabled:opacity-45 ${styles[variant]} ${className}`}
     >
       {children}
     </button>
@@ -137,7 +137,7 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
 }
 
 export const inputClass =
-  'h-11 w-full rounded-lg border border-[#d6deed] bg-white px-3 text-sm placeholder:text-[#657594] outline-none transition focus:border-[#315C9B] focus:ring-3 focus:ring-[#315C9B]/10 disabled:bg-[#f3f5f9] disabled:text-[#526481] read-only:bg-[#f3f5f9]'
+  'h-11 min-w-0 w-full rounded-lg border border-[#d6deed] bg-white px-3 text-sm placeholder:text-[#657594] outline-none transition focus:border-[#315C9B] focus:ring-3 focus:ring-[#315C9B]/10 disabled:bg-[#f3f5f9] disabled:text-[#526481] read-only:bg-[#f3f5f9]'
 export const invalidInputClass = 'border-[#d94a55] focus:border-[#d94a55] focus:ring-[#d94a55]/10'
 
 export function Field({
@@ -185,7 +185,7 @@ export function PageTitle({
   action?: ReactNode
 }) {
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 sm:mb-7 sm:gap-4 border-b border-[#dfe5f2] pb-5">
+    <div className="mb-5 flex flex-col items-stretch gap-3 sm:mb-7 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 border-b border-[#dfe5f2] pb-5">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-[#172B52] md:text-3xl">{title}</h1>
         <p className="mt-1.5 text-sm text-[#657594]">{description}</p>
