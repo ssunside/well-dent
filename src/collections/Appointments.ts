@@ -125,6 +125,10 @@ const validateAppointment: CollectionBeforeChangeHook = async ({
 
   if (next.status !== 'confirmed') return data
 
+  if (operation === 'create' && String(next.date) <= manilaDate()) {
+    throw new Error('Same-day bookings are not allowed. Please select tomorrow or a later available date.')
+  }
+
   const serviceId = relationId(next.service)
   const dentistId = relationId(next.dentist)
 
