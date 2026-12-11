@@ -50,7 +50,7 @@ export function Modal({
       style={size === 'schedule' ? { maxWidth: 704 } : undefined}
       className={`fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] overflow-hidden rounded-2xl bg-white p-0 text-[#172B52] shadow-2xl backdrop:bg-[#172B52]/50 flex flex-col ${width}`}
     >
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#edf0f5] bg-white px-5 py-4 sm:px-6">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#dfe5f2] bg-[#f4f7fc] px-5 py-5 sm:px-6">
         <h2 id={id} className="break-words text-xl font-bold">
           {title}
         </h2>
@@ -67,7 +67,7 @@ export function Modal({
         {children}
       </div>
       {footer && (
-        <div className="flex shrink-0 flex-wrap justify-end gap-3 border-t border-[#edf0f5] bg-white px-5 py-4 sm:px-6">
+        <div className="flex shrink-0 flex-wrap justify-end gap-3 border-t border-[#dfe5f2] bg-[#f4f7fc] px-5 py-4 sm:px-6">
           {footer}
         </div>
       )}
