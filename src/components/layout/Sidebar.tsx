@@ -52,10 +52,12 @@ export function Sidebar({
           <Icon name="close" />
         </button>
       </div>
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-5">
+      <nav aria-label="Portal navigation" className="flex-1 space-y-1 overflow-y-auto px-3 pb-5">
+        {role === 'admin' && <p className="px-4 pb-2 text-xs font-semibold tracking-wider text-blue-200">WORKSPACE</p>}
         {nav.map(([key, icon, label]) => (
           <button
             key={key}
+            aria-current={page === key ? 'page' : undefined}
             onClick={() => {
               setPage(key)
               setMobileOpen(false)
