@@ -68,6 +68,7 @@ export function ResetPasswordScreen({ token }: { token: string }) {
                   className={`${inputClass} pr-20 ${fieldError('password') ? invalidInputClass : ''}`}
                   type={showPassword ? 'text' : 'password'}
                   name="password"
+                  placeholder="Enter your new password"
                   minLength={8}
                   required
                   autoComplete="new-password"
@@ -88,6 +89,7 @@ export function ResetPasswordScreen({ token }: { token: string }) {
                 className={`${inputClass} ${fieldError('confirmPassword') ? invalidInputClass : ''}`}
                 type={showPassword ? 'text' : 'password'}
                 name="confirmPassword"
+                placeholder="Re-enter your new password"
                 minLength={8}
                 required
                 autoComplete="new-password"
@@ -102,7 +104,7 @@ export function ResetPasswordScreen({ token }: { token: string }) {
             )}
 
             <Button type="submit" disabled={pending} className="w-full py-3">
-              {pending ? 'Please wait…' : 'Save New Password'}
+              {pending ? 'Please wait…' : 'Reset password'}
             </Button>
           </form>
         )}
