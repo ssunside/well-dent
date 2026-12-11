@@ -127,14 +127,14 @@ function PasswordDialog({
           {formError && (
             <p
               role="alert"
-              className="absolute inset-x-0 top-0 truncate text-sm font-medium text-[#a5283b]"
+              className="break-words text-sm font-medium text-[#a5283b]"
             >
               {formError}
             </p>
           )}
         </div>
 
-        <div className="flex flex-wrap justify-end gap-3">
+        <div className="flex flex-wrap gap-3 [&>button]:flex-1 sm:justify-end sm:[&>button]:flex-none">
           <Button type="button" variant="secondary" onClick={onClose}>
             Cancel
           </Button>
@@ -371,7 +371,7 @@ export function ProfileView({
               {formError && (
                 <p
                   role="alert"
-                  className="absolute inset-x-0 top-0 truncate text-sm font-medium text-[#a5283b]"
+                  className="break-words text-sm font-medium text-[#a5283b]"
                 >
                   {formError}
                 </p>
@@ -379,7 +379,7 @@ export function ProfileView({
             </div>
 
             {editing && (
-              <div className="flex flex-wrap justify-end gap-3 sm:col-span-2">
+              <div className="flex flex-wrap gap-3 [&>button]:flex-1 sm:justify-end sm:[&>button]:flex-none sm:col-span-2">
                 <Button type="button" variant="secondary" onClick={cancel}>
                   Cancel
                 </Button>
