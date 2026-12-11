@@ -213,7 +213,7 @@ export default function WellDentApp({
             </button>
           }
         />
-        <main className={`mx-auto max-w-[1500px] p-5 md:p-8 ${pending ? 'opacity-70' : ''}`}>
+        <main className={`mx-auto min-w-0 max-w-[1500px] px-3 py-4 sm:p-5 md:p-8 ${pending ? 'opacity-70' : ''}`}>
           {content}
         </main>
       </div>
